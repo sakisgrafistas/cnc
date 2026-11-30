@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Click & Clip | Agency OS v2.2</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Click & Clip | Agency OS v2.3</title>
 
-<!-- Εικονίδια App & Favicon -->
+    <!-- Εικονίδια App & Favicon -->
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -28,18 +29,20 @@
         ::-webkit-scrollbar-track { background: #0A0A0A; }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #FF3333; }
-        .modal-active { overflow: hidden; }
         input, select, button { font-size: 16px !important; }
-        
+
         .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
         .calendar-day { min-height: 80px; }
         @media (max-width: 640px) { .calendar-day { min-height: 60px; } }
-        
-        input[type=number].no-spinners::-webkit-inner-spin-button, 
-        input[type=number].no-spinners::-webkit-outer-spin-button { 
-            -webkit-appearance: none; margin: 0; 
+
+        input[type=number].no-spinners::-webkit-inner-spin-button,
+        input[type=number].no-spinners::-webkit-outer-spin-button {
+            -webkit-appearance: none; margin: 0;
         }
         input[type=number].no-spinners { -moz-appearance: textfield; }
+
+        #toast { transition: opacity .25s, transform .25s; }
+        #toast.hide { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
     </style>
 </head>
 <body class="bg-brandDark text-white font-sans h-screen flex flex-col overflow-hidden">
@@ -47,9 +50,12 @@
     <!-- PIN SECURITY OVERLAY -->
     <div id="pinScreen" class="fixed inset-0 bg-brandDark z-[100] flex flex-col items-center justify-center p-4">
         <h1 class="text-4xl font-black text-white mb-2 tracking-wider">CLICK<span class="text-brandRed">&</span>CLIP</h1>
-        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.2</span> • Secure Access</p>
-        
-        <input type="password" id="pinInput" placeholder="PIN" class="bg-cardDark border border-gray-700 rounded-lg px-6 py-4 text-white text-center text-2xl tracking-widest focus:border-brandRed outline-none mb-4 w-full max-w-xs shadow-2xl" onkeyup="if(event.key === 'Enter') unlockApp()">
+        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.3</span> • Secure Access</p>
+
+        <input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="PIN" class="bg-cardDark border border-gray-700 rounded-lg px-6 py-4 text-white text-center text-2xl tracking-widest focus:border-brandRed outline-none mb-3 w-full max-w-xs shadow-2xl" onkeyup="if(event.key === 'Enter') unlockApp()">
+        <label class="flex items-center gap-2 text-gray-400 text-sm mb-4 w-full max-w-xs cursor-pointer select-none">
+            <input type="checkbox" id="rememberPin" class="accent-[#FF3333] w-4 h-4"> Να με θυμάσαι σε αυτή τη συσκευή
+        </label>
         <button onclick="unlockApp()" class="bg-brandRed hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition w-full max-w-xs text-lg">Είσοδος</button>
         <p id="pinError" class="text-red-500 text-sm mt-4 hidden">Λάθος κωδικός πρόσβασης.</p>
         <p id="loadingText" class="text-blue-400 text-sm mt-4 hidden">Συγχρονισμός δεδομένων...</p>
@@ -57,36 +63,42 @@
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-full overflow-hidden relative hidden" id="mainContent">
-        
+
         <header class="p-3 md:p-5 border-b border-gray-800 bg-[#050505] z-10 shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
                 <h2 class="text-xl md:text-2xl font-black flex items-center gap-2 tracking-wider">
                     CLICK<span class="text-brandRed">&</span>CLIP
                 </h2>
                 <div class="flex items-center gap-2 mt-1">
-                    <span class="text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest">Agency OS <span class="text-white">v2.2</span></span>
-                    <span class="text-green-500 text-[9px] md:text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 bg-green-500/10 px-2 py-0.5 rounded">
-                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Sync
-                    </span>
+                    <span class="text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest">Agency OS <span class="text-white">v2.3</span></span>
+                    <button id="syncBadge" onclick="retrySave()" class="text-[9px] md:text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 px-2 py-0.5 rounded"></button>
                 </div>
             </div>
             <div class="flex gap-2 w-full sm:w-auto">
                 <button onclick="openCalendarModal()" class="flex-1 sm:flex-none bg-blue-600/20 text-blue-400 hover:bg-blue-600/40 border border-blue-600/30 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center justify-center gap-2">
-                    📅 Ημερολόγιο
+                    📅 <span>Ημερολόγιο</span>
                 </button>
                 <button onclick="openExpensesModal()" class="flex-1 sm:flex-none bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center justify-center gap-2">
-                    💶 Έξοδα Μήνα
+                    💶 <span>Έξοδα</span>
                 </button>
+                <button onclick="downloadBackup()" title="Λήψη backup (JSON)" class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition">⬇</button>
+                <button onclick="lockApp()" title="Κλείδωμα" class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition">🔒</button>
             </div>
         </header>
 
         <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-20">
             <div class="mb-8 space-y-4">
+                <!-- Month selector + production -->
                 <div class="bg-[#111] border border-gray-800 rounded-xl p-4 md:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs text-gray-500 uppercase tracking-widest mb-2">
-                            Παραγωγη Τρεχοντος Μηνα: <strong class="text-white" id="trackerMonthName">-</strong>
-                        </p>
+                    <div class="flex flex-col gap-3 w-full">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <div class="flex items-center bg-gray-800 rounded-lg overflow-hidden">
+                                <button onclick="changeDashMonth(-1)" class="px-3 py-1 hover:bg-gray-700 transition">◀</button>
+                                <span id="trackerMonthName" class="px-3 py-1 font-bold text-sm min-w-[140px] text-center">-</span>
+                                <button onclick="changeDashMonth(1)" class="px-3 py-1 hover:bg-gray-700 transition">▶</button>
+                            </div>
+                            <button id="dashTodayBtn" onclick="changeDashMonth(0)" class="text-xs text-gray-400 hover:text-white underline hidden">Τρέχων μήνας</button>
+                        </div>
                         <div class="flex gap-6 md:gap-10">
                             <div class="flex items-center gap-2">
                                 <span class="text-3xl font-black text-brandRed" id="globalVideos">0</span>
@@ -104,24 +116,33 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <!-- Month cash stats -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
                     <div class="bg-blue-900/10 border border-blue-900/30 px-4 py-3 rounded-xl flex flex-col justify-center relative overflow-hidden">
                         <div class="absolute left-0 top-0 h-full w-1 bg-blue-500"></div>
-                        <p class="text-[10px] md:text-xs text-blue-400 uppercase font-bold">Εσοδα Video (Μηνα)</p>
-                        <p class="text-lg md:text-xl font-black text-white" id="statVideoRev">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1">Από Landing Pages: <span id="statLandingRev" class="text-gray-300">0€</span></p>
+                        <p class="text-[10px] md:text-xs text-blue-400 uppercase font-bold">Τζιρος Μηνα</p>
+                        <p class="text-lg md:text-xl font-black text-white" id="statRevenue">0€</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Video <span id="statVideoRev" class="text-gray-300">0€</span> · LP <span id="statLandingRev" class="text-gray-300">0€</span></p>
                     </div>
                     <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Συνολο Εισπραξεων</p>
-                        <p class="text-lg md:text-xl font-black text-white" id="statPaid">0€</p>
+                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Εισπραξεις Μηνα</p>
+                        <p class="text-lg md:text-xl font-black text-green-400" id="statPaid">0€</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Σύνολο: <span id="statPaidAll" class="text-gray-300">0€</span></p>
                     </div>
                     <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Συνολο Εξοδων</p>
+                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Εξοδα Μηνα</p>
                         <p class="text-lg md:text-xl font-black text-red-500" id="statExpenses">0€</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Σύνολο: <span id="statExpensesAll" class="text-gray-300">0€</span></p>
                     </div>
-                    <div class="bg-brandRed/10 border border-brandRed/20 px-4 py-3 rounded-xl flex flex-col justify-center">
+                    <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
+                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Καθαρο Μηνα</p>
+                        <p class="text-lg md:text-xl font-black" id="statNet">0€</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Εισπράξεις − Έξοδα</p>
+                    </div>
+                    <div class="col-span-2 md:col-span-1 bg-brandRed/10 border border-brandRed/20 px-4 py-3 rounded-xl flex flex-col justify-center">
                         <p class="text-[10px] md:text-xs text-brandRed uppercase">Μας Χρωστανε</p>
                         <p class="text-lg md:text-xl font-black text-brandRed" id="statOwed">0€</p>
+                        <p class="text-[10px] text-gray-500 mt-1"><span id="statOwedCount">0</span> πελάτες με υπόλοιπο</p>
                     </div>
                 </div>
             </div>
@@ -143,37 +164,49 @@
                         <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
                             <span>🎥 Videos</span>
                             <span class="flex items-center text-brandRed font-bold text-[11px]">
-                                <input type="number" id="newClientVPrice" value="50" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-6 outline-none border-b border-gray-700 focus:border-brandRed p-0">€
+                                <input type="number" id="newClientVPrice" value="50" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-brandRed p-0">€
                             </span>
                         </label>
-                        <input type="number" id="newClientVideos" min="0" value="0" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
+                        <input type="number" id="newClientVideos" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
                     </div>
                     <div>
                         <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
                             <span>✂️ Edits</span>
                             <span class="flex items-center text-blue-400 font-bold text-[11px]">
-                                <input type="number" id="newClientEPrice" value="25" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-6 outline-none border-b border-gray-700 focus:border-blue-400 p-0">€
+                                <input type="number" id="newClientEPrice" value="25" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-blue-400 p-0">€
                             </span>
                         </label>
-                        <input type="number" id="newClientEdits" min="0" value="0" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
+                        <input type="number" id="newClientEdits" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
                     </div>
                     <div>
                         <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
                             <span>🌐 Landing</span>
                             <span class="flex items-center text-green-400 font-bold text-[11px]">
-                                <input type="number" id="newClientLPPrice" value="350" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-8 outline-none border-b border-gray-700 focus:border-green-400 p-0">€
+                                <input type="number" id="newClientLPPrice" value="350" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-green-400 p-0">€
                             </span>
                         </label>
-                        <input type="number" id="newClientLPs" min="0" value="0" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
+                        <input type="number" id="newClientLPs" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-xs text-brandRed font-bold mb-1">Σύνολο 1ου Μήνα (€)</label>
                         <div class="flex gap-2">
-                            <input type="number" id="newClientCost" required class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none font-bold">
+                            <input type="number" id="newClientCost" step="any" inputmode="decimal" required class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none font-bold">
                             <button type="submit" class="bg-brandRed hover:bg-red-600 text-white font-bold px-5 rounded-lg transition h-auto md:h-[42px]">+</button>
                         </div>
                     </div>
                 </form>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                <input type="search" id="clientSearch" oninput="renderClients()" placeholder="🔍 Αναζήτηση πελάτη..." class="flex-1 bg-cardDark border border-gray-800 rounded-lg px-3 py-2 text-white focus:border-brandRed outline-none">
+                <select id="clientFilter" onchange="renderClients()" class="bg-cardDark border border-gray-800 rounded-lg px-3 py-2 text-white focus:border-brandRed outline-none">
+                    <option value="all">Όλοι οι πελάτες</option>
+                    <option value="active">Μόνο ενεργοί</option>
+                    <option value="owed">Με ανοιχτό υπόλοιπο</option>
+                    <option value="video">🎥 Video</option>
+                    <option value="landing">🌐 Landing</option>
+                </select>
             </div>
 
             <!-- Clients Grid -->
@@ -187,7 +220,7 @@
             <div class="p-4 md:p-6 border-b border-gray-800 flex flex-col md:flex-row justify-between items-start md:items-center bg-[#050505] rounded-t-2xl gap-4">
                 <div class="flex-1 w-full">
                     <div class="flex flex-wrap items-center gap-3 mb-2">
-                        <h2 class="text-xl md:text-2xl font-black text-white" id="modalClientName">Όνομα</h2>
+                        <h2 class="text-xl md:text-2xl font-black text-white cursor-pointer hover:text-gray-300" id="modalClientName" onclick="renameClient()" title="Μετονομασία">Όνομα</h2>
                         <select id="modalClientStatus" onchange="updateStatus(this.value)" class="bg-[#111] border border-gray-700 rounded px-2 py-1 text-xs outline-none font-bold">
                             <option value="active" class="text-green-500">🟢 Ενεργός</option>
                             <option value="paused" class="text-yellow-500">⏸ Παύση</option>
@@ -200,9 +233,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs text-gray-500 uppercase">Σταδιο:</span>
-                        <select id="modalClientPipeline" onchange="updatePipeline(this.value)" class="bg-cardDark border border-gray-700 rounded px-2 py-1 text-xs outline-none font-bold cursor-pointer">
-                            <!-- Dynamic Options via JS -->
-                        </select>
+                        <select id="modalClientPipeline" onchange="updatePipeline(this.value)" class="bg-cardDark border border-gray-700 rounded px-2 py-1 text-xs outline-none font-bold cursor-pointer"></select>
                     </div>
                 </div>
                 <button onclick="closeModal()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg transition text-sm font-bold w-full md:w-auto">✕ Κλείσιμο</button>
@@ -213,7 +244,7 @@
                     <div class="bg-[#0a0a0a] p-3 md:p-5 rounded-xl border border-gray-800">
                         <div class="flex justify-between items-center mb-4">
                             <h3 class="font-bold text-brandRed">Υπηρεσίες ανά Μήνα</h3>
-                            <button onclick="addMonth()" class="text-xs bg-brandRed/20 text-brandRed hover:bg-brandRed/40 px-2 py-1 rounded transition">+ Νέος Μήνας</button>
+                            <button onclick="addMonth()" class="text-xs bg-brandRed/20 text-brandRed hover:bg-brandRed/40 px-2 py-1 rounded transition">+ Επόμενος Μήνας</button>
                         </div>
                         <div id="modalMonthsList" class="max-h-64 overflow-y-auto pr-1"></div>
                         <div class="mt-4 pt-3 border-t border-gray-800 flex justify-between items-center">
@@ -227,13 +258,20 @@
                             <h3 class="font-bold text-green-500">Πληρωμές</h3>
                             <span class="text-xs md:text-sm bg-green-500/20 text-green-500 px-2 py-1 rounded font-bold" id="modalTotalPaid">0€</span>
                         </div>
-                        <div id="modalPaymentsList" class="space-y-2 mb-4 max-h-32 overflow-y-auto pr-1"></div>
+                        <div id="modalPaymentsList" class="space-y-2 mb-3 max-h-40 overflow-y-auto pr-1"></div>
+                        <div class="flex justify-between items-center text-sm mb-3 px-1">
+                            <span class="text-gray-400">Υπόλοιπο:</span>
+                            <span id="modalOwed" class="font-black">0€</span>
+                        </div>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <div class="flex gap-2 flex-1">
                                 <input type="date" id="newPayDate" class="bg-cardDark border border-gray-700 rounded px-2 py-2 text-sm text-gray-300 w-1/2">
-                                <input type="number" id="newPayAmount" placeholder="Ποσό €" class="bg-cardDark border border-gray-700 rounded px-2 py-2 text-sm w-1/2">
+                                <input type="number" id="newPayAmount" step="any" inputmode="decimal" placeholder="Ποσό €" class="bg-cardDark border border-gray-700 rounded px-2 py-2 text-sm w-1/2" onkeyup="if(event.key === 'Enter') addPayment()">
                             </div>
-                            <button onclick="addPayment()" class="bg-green-600 hover:bg-green-500 text-white rounded px-4 py-2 text-sm font-bold transition sm:w-auto w-full">+</button>
+                            <div class="flex gap-2">
+                                <button id="payFullBtn" onclick="fillFullPayment()" title="Συμπλήρωση όλου του υπολοίπου" class="bg-gray-800 hover:bg-gray-700 text-gray-300 rounded px-3 py-2 text-xs font-bold transition flex-1 sm:flex-none">Όλο</button>
+                                <button onclick="addPayment()" class="bg-green-600 hover:bg-green-500 text-white rounded px-4 py-2 text-sm font-bold transition flex-1 sm:flex-none">+</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -244,13 +282,13 @@
                     <div class="flex flex-col gap-2 mt-auto pt-4 border-t border-gray-800">
                         <input type="date" id="newNoteDate" class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm text-gray-300 w-full">
                         <div class="flex gap-2">
-                            <input type="text" id="newNoteText" placeholder="π.χ. Γύρισμα την Τρίτη..." class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm flex-1">
+                            <input type="text" id="newNoteText" placeholder="π.χ. Γύρισμα την Τρίτη..." class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm flex-1" onkeyup="if(event.key === 'Enter') addNote()">
                             <button onclick="addNote()" class="bg-blue-600 hover:bg-blue-500 text-white rounded px-4 py-2 font-bold transition">Add</button>
                         </div>
                     </div>
                 </div>
             </div>
-            
+
             <div class="p-4 border-t border-gray-800 flex justify-between bg-[#050505] rounded-b-2xl">
                 <button onclick="deleteCurrentClient()" class="text-xs md:text-sm text-gray-600 hover:text-red-500 transition font-bold">🗑 Διαγραφή Project</button>
             </div>
@@ -260,9 +298,12 @@
     <!-- EXPENSES MODAL -->
     <div id="expensesModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-4">
         <div class="bg-cardDark border border-gray-700 rounded-2xl w-full max-w-3xl shadow-2xl flex flex-col max-h-[90vh]">
-            <div class="p-4 md:p-6 border-b border-gray-800 flex justify-between items-center bg-[#050505] rounded-t-2xl">
+            <div class="p-4 md:p-6 border-b border-gray-800 flex justify-between items-center bg-[#050505] rounded-t-2xl gap-2">
                 <h2 class="text-xl md:text-2xl font-black text-white">Οργάνωση Εξόδων</h2>
-                <button onclick="closeExpensesModal()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 p-2 rounded-lg transition text-sm">✕</button>
+                <div class="flex gap-2">
+                    <button onclick="downloadCSV()" title="Εξαγωγή κινήσεων για λογιστή" class="text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg transition text-xs font-bold">⬇ CSV</button>
+                    <button onclick="closeExpensesModal()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 p-2 rounded-lg transition text-sm">✕</button>
+                </div>
             </div>
             <div class="p-4 md:p-6 bg-[#0a0a0a] flex-1 overflow-y-auto flex flex-col">
                 <div class="bg-[#111] p-4 rounded-xl border border-gray-800 mb-6">
@@ -275,10 +316,12 @@
                             <option value="Συνδρομές / SaaS">Συνδρομές / SaaS</option>
                             <option value="Μετακινήσεις">Μετακινήσεις</option>
                             <option value="Μάρκετινγκ / Διαφήμιση">Μάρκετινγκ / Διαφήμιση</option>
+                            <option value="Φόροι / Εισφορές">Φόροι / Εισφορές</option>
+                            <option value="Συνεργάτες / Freelancers">Συνεργάτες / Freelancers</option>
                         </select>
                         <input type="text" id="expDesc" placeholder="Αιτιολογία" class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm flex-1">
                         <div class="flex gap-2 lg:w-[20%]">
-                            <input type="number" id="expAmount" placeholder="Ποσό €" class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm w-full">
+                            <input type="number" id="expAmount" step="any" inputmode="decimal" placeholder="Ποσό €" class="bg-cardDark border border-gray-700 rounded px-3 py-2 text-sm w-full" onkeyup="if(event.key === 'Enter') addExpense()">
                             <button onclick="addExpense()" class="bg-red-600 hover:bg-red-500 text-white rounded px-4 py-2 font-bold transition">Add</button>
                         </div>
                     </div>
@@ -292,11 +335,11 @@
     <div id="calendarModal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] hidden flex items-center justify-center p-2 md:p-6">
         <div class="bg-cardDark border border-gray-700 rounded-2xl w-full max-w-6xl h-full md:h-[90vh] flex flex-col shadow-2xl">
             <div class="p-4 md:p-6 border-b border-gray-800 flex justify-between items-center bg-[#050505] rounded-t-2xl">
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-4 flex-wrap">
                     <h2 class="text-xl md:text-2xl font-black text-white">Πρόγραμμα & Γυρίσματα</h2>
                     <div class="flex items-center bg-gray-800 rounded-lg overflow-hidden">
                         <button onclick="changeCalendarMonth(-1)" class="px-3 py-1 hover:bg-gray-700 transition">◀</button>
-                        <span id="calendarMonthYear" class="px-4 py-1 font-bold text-sm min-w-[120px] text-center">Ιούλιος 2026</span>
+                        <span id="calendarMonthYear" class="px-4 py-1 font-bold text-sm min-w-[120px] text-center">-</span>
                         <button onclick="changeCalendarMonth(1)" class="px-3 py-1 hover:bg-gray-700 transition">▶</button>
                     </div>
                 </div>
@@ -311,12 +354,23 @@
         </div>
     </div>
 
+    <!-- TOAST -->
+    <div id="toast" class="hide fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-[#1a1a1a] border border-gray-700 text-white text-sm px-4 py-2 rounded-lg shadow-2xl"></div>
+
     <script>
-        let db = { clients: [], expenses: [] };
+        // ================= STATE =================
+        let db = { clients: [], expenses: [], rev: 0 };
         let activeClientId = null;
         let userPin = '';
-        const today = new Date().toISOString().split('T')[0];
-        
+        const PIN_KEY = 'cnc_tam_pin';
+        const pad = (n) => String(n).padStart(2, '0');
+
+        // Τοπική ημερομηνία (όχι UTC — αλλιώς μετά τα μεσάνυχτα έδειχνε χθες)
+        function localDate(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+        const today = localDate();
+        const currentYm = today.slice(0, 7);
+        let dashYm = currentYm;
+
         let currentCalMonth = new Date().getMonth();
         let currentCalYear = new Date().getFullYear();
 
@@ -328,118 +382,242 @@
             'Κατασκευή': { bg: 'bg-blue-500/10', text: 'text-blue-500', border: 'border-blue-500/20' }
         };
 
-        // --- CLOUD API & DATA MIGRATION ---
-        async function unlockApp() {
-            const input = document.getElementById('pinInput').value;
-            if(!input) return;
+        // ================= HELPERS =================
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+        const round2 = (n) => Math.round(n * 100) / 100;
+        function money(n) { return round2(num(n)).toLocaleString('el-GR', { maximumFractionDigits: 2 }) + '€'; }
+        function formatDate(d) { if (!d) return ''; const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+        function ymLabel(ym) {
+            const [y, m] = ym.split('-').map(Number);
+            const s = new Date(y, m - 1, 1).toLocaleString('el-GR', { month: 'long', year: 'numeric' });
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+        function shiftYm(ym, delta) {
+            const [y, m] = ym.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+        }
+        // "Νοέμβριος 2026" / "Νοεμβρίου 2026" / "ΝΟΕΜ 26" -> "2026-11"
+        function parseMonthName(name) {
+            if (!name) return null;
+            const s = String(name).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+            const stems = ['ιαν', 'φεβ', 'μαρ', 'απρ', 'μαι', 'ιουν', 'ιουλ', 'αυγ', 'σεπ', 'οκτ', 'νοε', 'δεκ'];
+            const word = (s.match(/[α-ω]+/) || [''])[0];
+            const idx = stems.findIndex(st => word.startsWith(st));
+            let y = (s.match(/(20\d\d)/) || [])[1];
+            if (!y) { const yy = (s.match(/\b(\d\d)\b/) || [])[1]; if (yy) y = '20' + yy; }
+            if (idx === -1 || !y) return null;
+            return `${y}-${pad(idx + 1)}`;
+        }
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.remove('hide');
+            clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hide'), 2200);
+        }
+        const getClient = () => db.clients.find(x => x.id === activeClientId);
+        const clientTotal = (c) => c.months.reduce((s, m) => s + num(m.cost), 0);
+        const clientPaid = (c) => c.payments.reduce((s, p) => s + num(p.amount), 0);
+        const newId = () => Date.now() + Math.floor(Math.random() * 1000);
+
+        // ================= DATA MIGRATION =================
+        function migrate(data) {
+            const d = data && Array.isArray(data.clients) ? data : { clients: [], expenses: [] };
+            if (!Array.isArray(d.expenses)) d.expenses = [];
+            if (!d.rev) d.rev = 0;
+            d.clients.forEach(c => {
+                if (!['active', 'inactive', 'paused'].includes(c.status)) c.status = 'active';
+                if (c.type === 'mrr') c.type = 'video';
+                if (c.type === 'one-off') c.type = 'landing';
+                if (!c.type) c.type = 'video';
+                if (!Array.isArray(c.payments)) c.payments = [];
+                if (!Array.isArray(c.notes)) c.notes = [];
+
+                if (c.type === 'video') {
+                    if (['Δημιουργια σεναριων', 'Εγκριση Σεναρίων'].includes(c.pipeline)) c.pipeline = 'Σενάρια';
+                    else if (c.pipeline === 'Αναμονη γυρισματων') c.pipeline = 'Αναμονή';
+                    else if (c.pipeline === 'Γυρισματα') c.pipeline = 'Γυρίσματα';
+                    else if (c.pipeline === 'Παραδοθηκε') c.pipeline = 'Παραδόθηκε';
+                    else if (!['Σενάρια', 'Γυρίσματα', 'Αναμονή', 'Παραδόθηκε'].includes(c.pipeline)) c.pipeline = 'Σενάρια';
+                } else if (c.pipeline !== 'Παραδόθηκε') c.pipeline = 'Κατασκευή';
+
+                if (!Array.isArray(c.months)) {
+                    c.months = [{ id: newId(), name: ymLabel(currentYm), ym: currentYm, videos: c.delivered || 0, edits: 0, lps: 0, vPrice: 50, ePrice: 25, lpPrice: 350, cost: c.cost || 0 }];
+                } else {
+                    c.months.forEach((m, idx) => {
+                        if (m.cost === undefined) m.cost = (idx === 0) ? (c.cost || 0) : 0;
+                        if (m.videos === undefined) m.videos = m.delivered || 0;
+                        if (m.edits === undefined) m.edits = 0;
+                        if (m.lps === undefined) m.lps = (c.package === 'The Click Page' && idx === 0) ? 1 : 0;
+                        if (m.vPrice === undefined) m.vPrice = 50;
+                        if (m.ePrice === undefined) m.ePrice = 25;
+                        if (m.lpPrice === undefined) m.lpPrice = 350;
+                        if (!m.ym) m.ym = parseMonthName(m.name);
+                    });
+                }
+            });
+            d.expenses.forEach(e => { if (!e.category) e.category = 'Γενικά'; e.amount = num(e.amount); });
+            return d;
+        }
+
+        // ================= AUTH =================
+        async function unlockApp(auto = false) {
+            const input = auto ? localStorageGet(PIN_KEY) : document.getElementById('pinInput').value;
+            if (!input) return;
             document.getElementById('pinError').classList.add('hidden');
             document.getElementById('loadingText').classList.remove('hidden');
             userPin = input;
             try {
-                const response = await fetch('/api/tam', { method: 'GET', headers: { 'X-PIN': userPin } });
+                const response = await fetch('/api/tam', { method: 'GET', headers: { 'X-PIN': userPin }, cache: 'no-store' });
+                document.getElementById('loadingText').classList.add('hidden');
                 if (response.status === 401) {
-                    document.getElementById('loadingText').classList.add('hidden');
-                    document.getElementById('pinError').classList.remove('hidden'); return;
+                    localStorageSet(PIN_KEY, null);
+                    document.getElementById('pinError').classList.remove('hidden');
+                    return;
                 }
-                if (response.ok) {
-                    const serverData = await response.json();
-                    if(serverData.clients) {
-                        db = serverData;
-                        
-                        // MIGRATION v2.2
-                        db.clients.forEach(c => {
-                            // Status mapping
-                            if (!['active', 'inactive', 'paused'].includes(c.status)) c.status = 'active';
-                            
-                            // Type mapping
-                            if (c.type === 'mrr') c.type = 'video';
-                            if (c.type === 'one-off') c.type = 'landing';
-                            if (!c.type) c.type = 'video';
-                            
-                            // Pipeline mapping
-                            if (c.type === 'video') {
-                                if (['Δημιουργια σεναριων', 'Εγκριση Σεναρίων'].includes(c.pipeline)) c.pipeline = 'Σενάρια';
-                                else if (c.pipeline === 'Αναμονη γυρισματων') c.pipeline = 'Αναμονή';
-                                else if (c.pipeline === 'Γυρισματα') c.pipeline = 'Γυρίσματα';
-                                else if (c.pipeline === 'Παραδοθηκε') c.pipeline = 'Παραδόθηκε';
-                                else if (!['Σενάρια', 'Γυρίσματα', 'Αναμονή', 'Παραδόθηκε'].includes(c.pipeline)) c.pipeline = 'Σενάρια';
-                            } else {
-                                if (c.pipeline !== 'Παραδόθηκε') c.pipeline = 'Κατασκευή';
-                            }
-
-                            if (!c.months) {
-                                const currentMonthName = new Date().toLocaleString('el-GR', { month: 'long', year: 'numeric' });
-                                c.months = [{ 
-                                    id: Date.now() + Math.floor(Math.random() * 1000), 
-                                    name: currentMonthName, 
-                                    videos: c.delivered || 0, edits: 0, lps: 0,
-                                    vPrice: 50, ePrice: 25, lpPrice: 350,
-                                    cost: c.cost || 0 
-                                }];
-                            } else {
-                                c.months.forEach((m, idx) => { 
-                                    if (m.cost === undefined) m.cost = (idx === 0) ? (c.cost || 0) : 0; 
-                                    if (m.videos === undefined) m.videos = m.delivered || 0;
-                                    if (m.edits === undefined) m.edits = 0;
-                                    if (m.lps === undefined) m.lps = (c.package === 'The Click Page' && idx === 0) ? 1 : 0;
-                                    if (m.vPrice === undefined) m.vPrice = 50;
-                                    if (m.ePrice === undefined) m.ePrice = 25;
-                                    if (m.lpPrice === undefined) m.lpPrice = 350;
-                                });
-                            }
-                        });
-                        db.expenses.forEach(e => { if(!e.category) e.category = 'Γενικά'; });
-                    }
-                    document.getElementById('pinScreen').classList.add('hidden');
-                    document.getElementById('mainContent').classList.remove('hidden');
-                    renderDashboard();
-                }
-            } catch (err) { alert('Σφάλμα: Δεν υπάρχει σύνδεση με το API!'); document.getElementById('loadingText').classList.add('hidden'); }
+                if (!response.ok) throw new Error('server');
+                db = migrate(await response.json());
+                if (!auto && document.getElementById('rememberPin').checked) localStorageSet(PIN_KEY, userPin);
+                document.getElementById('pinScreen').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                setSync('ok');
+                renderDashboard();
+            } catch (err) {
+                document.getElementById('loadingText').classList.add('hidden');
+                alert('Σφάλμα: Δεν υπάρχει σύνδεση με το API!');
+            }
         }
+        function lockApp() {
+            if (syncState === 'saving' || syncState === 'error') {
+                if (!confirm('Υπάρχουν αλλαγές που δεν έχουν αποθηκευτεί. Κλείδωμα ούτως ή άλλως;')) return;
+            }
+            localStorageSet(PIN_KEY, null);
+            syncState = 'ok';
+            location.reload();
+        }
+        function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function localStorageSet(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+
+        // ================= SAVE (με έλεγχο & σειρά) =================
+        let syncState = 'ok', saving = false, pendingSave = false;
+        function setSync(state) {
+            syncState = state;
+            const b = document.getElementById('syncBadge');
+            const map = {
+                ok: ['text-green-500 bg-green-500/10', '<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Αποθηκεύτηκε'],
+                saving: ['text-blue-400 bg-blue-500/10', '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span> Αποθήκευση...'],
+                error: ['text-red-500 bg-red-500/15 cursor-pointer', '<span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> Δεν αποθηκεύτηκε · Ξανά']
+            };
+            b.className = 'text-[9px] md:text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 px-2 py-0.5 rounded ' + map[state][0];
+            b.innerHTML = map[state][1];
+        }
+        function retrySave() { if (syncState === 'error') saveToServer(); }
 
         async function saveToServer() {
+            renderDashboard();
+            if (saving) { pendingSave = true; return; }
+            saving = true;
+            setSync('saving');
             try {
-                await fetch('/api/tam', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PIN': userPin }, body: JSON.stringify(db) });
-                renderDashboard();
-            } catch (err) { alert('Αποτυχία αποθήκευσης στο Cloud.'); }
+                do {
+                    pendingSave = false;
+                    const res = await fetch('/api/tam', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-PIN': userPin },
+                        body: JSON.stringify(db)
+                    });
+                    if (res.status === 409) {
+                        const j = await res.json();
+                        alert('Τα δεδομένα άλλαξαν από άλλη συσκευή.\nΦορτώθηκε η πιο πρόσφατη έκδοση — ξανακάνε την τελευταία σου αλλαγή.');
+                        db = migrate(j.data);
+                        pendingSave = false;
+                        if (activeClientId && !getClient()) closeModal();
+                        refreshOpenViews();
+                        break;
+                    }
+                    if (!res.ok) throw new Error('save ' + res.status);
+                    const j = await res.json();
+                    db.rev = j.rev;
+                } while (pendingSave);
+                setSync('ok');
+            } catch (err) {
+                setSync('error');
+                toast('⚠️ Αποτυχία αποθήκευσης — πάτα «Ξανά» πάνω αριστερά');
+            } finally {
+                saving = false;
+            }
+        }
+        window.addEventListener('beforeunload', (e) => {
+            if (syncState === 'saving' || syncState === 'error') { e.preventDefault(); e.returnValue = ''; }
+        });
+        function refreshOpenViews() {
+            renderDashboard();
+            if (activeClientId) refreshModalUI();
+            if (!document.getElementById('expensesModal').classList.contains('hidden')) renderExpensesList();
+            if (!document.getElementById('calendarModal').classList.contains('hidden')) renderCalendar();
         }
 
+        // ================= EXPORT =================
+        function downloadFile(name, content, type) {
+            const blob = new Blob([content], { type });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        function downloadBackup() {
+            downloadFile(`clicknclip-backup-${today}.json`, JSON.stringify(db, null, 2), 'application/json');
+            toast('Backup κατέβηκε');
+        }
+        function downloadCSV() {
+            const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [['Ημερομηνία', 'Τύπος', 'Πελάτης / Κατηγορία', 'Περιγραφή', 'Ποσό']];
+            db.clients.forEach(c => c.payments.forEach(p => rows.push([p.date, 'Είσπραξη', c.name, '', num(p.amount)])));
+            db.expenses.forEach(e => rows.push([e.date, 'Έξοδο', e.category, e.desc, -num(e.amount)]));
+            const body = [rows[0], ...rows.slice(1).sort((a, b) => String(a[0]).localeCompare(String(b[0])))];
+            const csv = body.map(r => r.map((v, i) => typeof v === 'number' ? String(v).replace('.', ',') : q(v)).join(';')).join('\r\n');
+            downloadFile(`clicknclip-kiniseis-${today}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
+        }
+
+        // ================= NEW CLIENT =================
         function calcNewClientCost() {
-            const v = parseFloat(document.getElementById('newClientVideos').value || 0);
-            const vp = parseFloat(document.getElementById('newClientVPrice').value || 0);
-            const e = parseFloat(document.getElementById('newClientEdits').value || 0);
-            const ep = parseFloat(document.getElementById('newClientEPrice').value || 0);
-            const lp = parseFloat(document.getElementById('newClientLPs').value || 0);
-            const lpp = parseFloat(document.getElementById('newClientLPPrice').value || 0);
-            document.getElementById('newClientCost').value = (v * vp) + (e * ep) + (lp * lpp);
+            const v = num(document.getElementById('newClientVideos').value);
+            const vp = num(document.getElementById('newClientVPrice').value);
+            const e = num(document.getElementById('newClientEdits').value);
+            const ep = num(document.getElementById('newClientEPrice').value);
+            const lp = num(document.getElementById('newClientLPs').value);
+            const lpp = num(document.getElementById('newClientLPPrice').value);
+            document.getElementById('newClientCost').value = round2((v * vp) + (e * ep) + (lp * lpp));
         }
 
         document.getElementById('addClientForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const currentMonthName = new Date().toLocaleString('el-GR', { month: 'long', year: 'numeric' });
+            const name = document.getElementById('newClientName').value.trim();
+            if (!name) return;
             const pType = document.getElementById('newClientType').value;
-            const initPipeline = pType === 'video' ? 'Σενάρια' : 'Κατασκευή';
-            
             db.clients.push({
-                id: Date.now(),
-                name: document.getElementById('newClientName').value,
+                id: newId(),
+                name,
                 type: pType,
                 status: 'active',
-                pipeline: initPipeline,
-                months: [{ 
-                    id: Date.now(), 
-                    name: currentMonthName, 
-                    videos: parseInt(document.getElementById('newClientVideos').value || 0), 
-                    edits: parseInt(document.getElementById('newClientEdits').value || 0), 
+                pipeline: pType === 'video' ? 'Σενάρια' : 'Κατασκευή',
+                months: [{
+                    id: newId(),
+                    name: ymLabel(currentYm), ym: currentYm,
+                    videos: parseInt(document.getElementById('newClientVideos').value || 0),
+                    edits: parseInt(document.getElementById('newClientEdits').value || 0),
                     lps: parseInt(document.getElementById('newClientLPs').value || 0),
-                    vPrice: parseFloat(document.getElementById('newClientVPrice').value || 0),
-                    ePrice: parseFloat(document.getElementById('newClientEPrice').value || 0),
-                    lpPrice: parseFloat(document.getElementById('newClientLPPrice').value || 0),
-                    cost: parseFloat(document.getElementById('newClientCost').value || 0) 
+                    vPrice: num(document.getElementById('newClientVPrice').value),
+                    ePrice: num(document.getElementById('newClientEPrice').value),
+                    lpPrice: num(document.getElementById('newClientLPPrice').value),
+                    cost: num(document.getElementById('newClientCost').value)
                 }],
                 payments: [], notes: []
             });
             saveToServer();
+            toast(`Προστέθηκε: ${name}`);
             document.getElementById('newClientName').value = '';
             document.getElementById('newClientVideos').value = '0';
             document.getElementById('newClientEdits').value = '0';
@@ -447,144 +625,179 @@
             document.getElementById('newClientCost').value = '';
         });
 
+        // ================= DASHBOARD =================
+        function changeDashMonth(delta) {
+            dashYm = delta === 0 ? currentYm : shiftYm(dashYm, delta);
+            renderDashboard();
+        }
+
         function renderDashboard() {
-            const grid = document.getElementById('clientsGrid');
-            grid.innerHTML = '';
-            
-            const currentMonthName = new Date().toLocaleString('el-GR', { month: 'long', year: 'numeric' });
-            document.getElementById('trackerMonthName').innerText = currentMonthName;
+            document.getElementById('trackerMonthName').innerText = ymLabel(dashYm);
+            document.getElementById('dashTodayBtn').classList.toggle('hidden', dashYm === currentYm);
 
-            let totalPaid = 0, totalOwed = 0, totalExpenses = db.expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
-            let videoThisMonth = 0, landingThisMonth = 0;
-            let globalVideos = 0, globalEdits = 0, globalLPs = 0;
+            let videoRev = 0, landingRev = 0, vids = 0, edits = 0, lps = 0;
+            let paidMonth = 0, paidAll = 0, owedAll = 0, owedCount = 0;
 
-            // Sort: Active first, then Paused, then Inactive
-            const sortedClients = [...db.clients].sort((a, b) => {
-                const getWeight = (s) => s === 'active' ? 1 : (s === 'paused' ? 2 : 3);
-                return getWeight(a.status) - getWeight(b.status);
+            db.clients.forEach(c => {
+                c.months.filter(m => m.ym === dashYm).forEach(m => {
+                    if (c.type === 'landing') landingRev += num(m.cost); else videoRev += num(m.cost);
+                    vids += parseInt(m.videos || 0); edits += parseInt(m.edits || 0); lps += parseInt(m.lps || 0);
+                });
+                c.payments.forEach(p => {
+                    paidAll += num(p.amount);
+                    if ((p.date || '').startsWith(dashYm)) paidMonth += num(p.amount);
+                });
+                const owed = round2(clientTotal(c) - clientPaid(c));
+                if (owed > 0) { owedAll += owed; owedCount++; }
             });
 
-            sortedClients.forEach(c => {
-                const totalCost = c.months.reduce((sum, m) => sum + (parseFloat(m.cost) || 0), 0);
-                const paid = c.payments.reduce((sum, p) => sum + parseFloat(p.amount), 0);
-                const owed = totalCost - paid;
-                totalPaid += paid; totalOwed += owed;
+            const expAll = db.expenses.reduce((s, e) => s + num(e.amount), 0);
+            const expMonth = db.expenses.filter(e => (e.date || '').startsWith(dashYm)).reduce((s, e) => s + num(e.amount), 0);
+            const net = paidMonth - expMonth;
 
+            document.getElementById('statRevenue').innerText = money(videoRev + landingRev);
+            document.getElementById('statVideoRev').innerText = money(videoRev);
+            document.getElementById('statLandingRev').innerText = money(landingRev);
+            document.getElementById('statPaid').innerText = money(paidMonth);
+            document.getElementById('statPaidAll').innerText = money(paidAll);
+            document.getElementById('statExpenses').innerText = money(expMonth);
+            document.getElementById('statExpensesAll').innerText = money(expAll);
+            const netEl = document.getElementById('statNet');
+            netEl.innerText = money(net);
+            netEl.className = 'text-lg md:text-xl font-black ' + (net >= 0 ? 'text-white' : 'text-red-500');
+            document.getElementById('statOwed').innerText = money(owedAll);
+            document.getElementById('statOwedCount').innerText = owedCount;
+
+            document.getElementById('globalVideos').innerText = vids;
+            document.getElementById('globalEdits').innerText = edits;
+            document.getElementById('globalLPs').innerText = lps;
+
+            renderClients();
+        }
+
+        function renderClients() {
+            const grid = document.getElementById('clientsGrid');
+            const q = document.getElementById('clientSearch').value.trim().toLowerCase();
+            const filter = document.getElementById('clientFilter').value;
+            const weight = (s) => s === 'active' ? 1 : (s === 'paused' ? 2 : 3);
+
+            const list = db.clients
+                .map(c => ({ c, total: clientTotal(c), paid: clientPaid(c) }))
+                .map(x => ({ ...x, owed: round2(x.total - x.paid) }))
+                .filter(({ c, owed }) => {
+                    if (q && !c.name.toLowerCase().includes(q)) return false;
+                    if (filter === 'active') return c.status === 'active';
+                    if (filter === 'owed') return owed > 0;
+                    if (filter === 'video' || filter === 'landing') return c.type === filter;
+                    return true;
+                })
+                .sort((a, b) => weight(a.c.status) - weight(b.c.status) || b.owed - a.owed || a.c.name.localeCompare(b.c.name, 'el'));
+
+            if (list.length === 0) {
+                grid.innerHTML = `<p class="text-gray-500 text-sm col-span-full text-center py-8">${db.clients.length ? 'Κανένας πελάτης δεν ταιριάζει στο φίλτρο.' : 'Δεν υπάρχουν projects ακόμα — πρόσθεσε το πρώτο από πάνω.'}</p>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(({ c, total, paid, owed }) => {
                 const isInactive = c.status === 'inactive';
                 const isPaused = c.status === 'paused';
                 const opacityClass = isInactive ? 'opacity-60 grayscale-[30%]' : (isPaused ? 'opacity-80' : '');
                 const borderClass = owed > 0 && !isInactive && !isPaused ? 'border-brandRed/30' : (isPaused ? 'border-yellow-500/30' : 'border-gray-800');
-                
                 let statusBadge = '';
                 if (isInactive) statusBadge = '<span class="text-[10px] bg-red-500/20 text-red-500 px-2 py-1 rounded font-bold">ΑΝΕΝΕΡΓΟΣ</span>';
                 else if (isPaused) statusBadge = '<span class="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded font-bold">ΠΑΥΣΗ</span>';
 
-                const typeBadgeText = c.type === 'video' ? '🎥 VIDEO' : '🌐 LANDING';
+                const pipe = c.pipeline || (c.type === 'landing' ? 'Κατασκευή' : 'Σενάρια');
+                const pi = pipelineColors[pipe] || pipelineColors['Σενάρια'];
+                const pipelineBadge = (!isInactive && !isPaused) ? `<span class="text-[10px] ${pi.bg} ${pi.text} border ${pi.border} px-2 py-1 rounded truncate ml-2">${pipe}</span>` : '';
+                const tv = c.months.reduce((s, m) => s + parseInt(m.videos || 0), 0);
+                const te = c.months.reduce((s, m) => s + parseInt(m.edits || 0), 0);
+                const tl = c.months.reduce((s, m) => s + parseInt(m.lps || 0), 0);
+                const pct = total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 100;
+                const nextNote = c.notes.filter(n => n.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
 
-                if (!isInactive && !isPaused) {
-                    const currentMonthData = c.months.find(m => m.name === currentMonthName) || c.months[c.months.length - 1];
-                    if (currentMonthData) {
-                        if (c.type === 'video') videoThisMonth += parseFloat(currentMonthData.cost || 0);
-                        if (c.type === 'landing') landingThisMonth += parseFloat(currentMonthData.cost || 0);
-                        
-                        globalVideos += parseInt(currentMonthData.videos || 0);
-                        globalEdits += parseInt(currentMonthData.edits || 0);
-                        globalLPs += parseInt(currentMonthData.lps || 0);
-                    }
-                }
-
-                const cTotalVids = c.months.reduce((s, m) => s + parseInt(m.videos || 0), 0);
-                const cTotalEdits = c.months.reduce((s, m) => s + parseInt(m.edits || 0), 0);
-                const cTotalLPs = c.months.reduce((s, m) => s + parseInt(m.lps || 0), 0);
-
-                const currentPipeline = c.pipeline || (c.type === 'landing' ? 'Κατασκευή' : 'Σενάρια');
-                const pipeInfo = pipelineColors[currentPipeline];
-                const pipelineBadge = (!isInactive && !isPaused) ? `<span class="text-[10px] ${pipeInfo.bg} ${pipeInfo.text} border ${pipeInfo.border} px-2 py-1 rounded truncate ml-2">${currentPipeline}</span>` : '';
-                
-                grid.insertAdjacentHTML('beforeend', `
+                return `
                     <div class="bg-cardDark border ${borderClass} ${opacityClass} rounded-xl p-4 md:p-5 hover:border-gray-600 cursor-pointer transition flex flex-col" onclick="openModal(${c.id})">
                         <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-lg md:text-xl font-bold truncate pr-2 flex-1">${c.name}</h3>
+                            <h3 class="text-lg md:text-xl font-bold truncate pr-2 flex-1">${esc(c.name)}</h3>
                             ${statusBadge}
                         </div>
                         <div class="flex items-center mb-3 mt-[-4px]">
-                            <span class="text-[10px] text-gray-500 uppercase">${typeBadgeText}</span>
+                            <span class="text-[10px] text-gray-500 uppercase">${c.type === 'video' ? '🎥 VIDEO' : '🌐 LANDING'}</span>
                             ${pipelineBadge}
                         </div>
-                        <div class="flex justify-between text-xs md:text-sm text-gray-400 mb-4 border-b border-gray-800 pb-3">
-                            <span>Αξία: <strong class="text-white">${totalCost}€</strong></span>
-                            <span>Υπηρεσίες: <strong class="text-white">🎥 ${cTotalVids} | ✂️ ${cTotalEdits} | 🌐 ${cTotalLPs}</strong></span>
+                        <div class="flex justify-between text-xs md:text-sm text-gray-400 mb-3 border-b border-gray-800 pb-3 gap-2">
+                            <span>Αξία: <strong class="text-white">${money(total)}</strong></span>
+                            <span class="whitespace-nowrap"><strong class="text-white">🎥 ${tv} | ✂️ ${te} | 🌐 ${tl}</strong></span>
                         </div>
+                        ${nextNote ? `<p class="text-[11px] text-blue-400 mb-3 truncate">📌 ${formatDate(nextNote.date)} · ${esc(nextNote.text)}</p>` : ''}
                         <div class="mt-auto pt-1">
-                            <p class="text-[10px] text-gray-500 uppercase mb-1">Οικονομικα</p>
-                            <p class="font-bold text-sm md:text-base ${owed > 0 ? 'text-brandRed' : 'text-green-500'}">${owed > 0 ? `Υπόλοιπο: ${owed}€` : 'Εξοφλήθηκε'}</p>
+                            <div class="flex justify-between items-end mb-1">
+                                <p class="font-bold text-sm md:text-base ${owed > 0 ? 'text-brandRed' : 'text-green-500'}">${owed > 0 ? `Υπόλοιπο: ${money(owed)}` : (owed < 0 ? `Προπληρωμή: ${money(-owed)}` : 'Εξοφλήθηκε')}</p>
+                                <span class="text-[10px] text-gray-500">${pct}%</span>
+                            </div>
+                            <div class="h-1 bg-gray-800 rounded overflow-hidden"><div class="h-full ${owed > 0 ? 'bg-brandRed' : 'bg-green-500'}" style="width:${pct}%"></div></div>
                         </div>
-                    </div>
-                `);
-            });
-
-            document.getElementById('statVideoRev').innerText = `${videoThisMonth}€`;
-            document.getElementById('statLandingRev').innerText = `${landingThisMonth}€`;
-            document.getElementById('statPaid').innerText = `${totalPaid}€`;
-            document.getElementById('statOwed').innerText = `${totalOwed}€`;
-            document.getElementById('statExpenses').innerText = `${totalExpenses}€`;
-            
-            document.getElementById('globalVideos').innerText = globalVideos;
-            document.getElementById('globalEdits').innerText = globalEdits;
-            document.getElementById('globalLPs').innerText = globalLPs;
+                    </div>`;
+            }).join('');
         }
 
+        // ================= EXPENSES =================
         function openExpensesModal() { document.getElementById('expDate').value = today; renderExpensesList(); document.getElementById('expensesModal').classList.remove('hidden'); }
         function closeExpensesModal() { document.getElementById('expensesModal').classList.add('hidden'); }
         function addExpense() {
-            const desc = document.getElementById('expDesc').value, amount = document.getElementById('expAmount').value;
-            if(!desc || !amount) return;
-            db.expenses.push({ id: Date.now(), date: document.getElementById('expDate').value, category: document.getElementById('expCategory').value, desc, amount: parseFloat(amount) });
+            const desc = document.getElementById('expDesc').value.trim(), amount = num(document.getElementById('expAmount').value);
+            if (!desc || !amount) { toast('Συμπλήρωσε αιτιολογία και ποσό'); return; }
+            db.expenses.push({ id: newId(), date: document.getElementById('expDate').value || today, category: document.getElementById('expCategory').value, desc, amount });
             saveToServer(); document.getElementById('expDesc').value = ''; document.getElementById('expAmount').value = ''; renderExpensesList();
         }
-        function deleteExpense(id) { db.expenses = db.expenses.filter(e => e.id !== id); saveToServer(); renderExpensesList(); }
-        
-        function renderExpensesList() {
-            const list = document.getElementById('expensesList');
-            list.innerHTML = '';
-            const grouped = {};
-            db.expenses.forEach(e => { const monthKey = e.date.substring(0, 7); if(!grouped[monthKey]) grouped[monthKey] = []; grouped[monthKey].push(e); });
-            const sortedMonths = Object.keys(grouped).sort().reverse();
-            
-            sortedMonths.forEach(monthKey => {
-                const parts = monthKey.split('-');
-                const d = new Date(parts[0], parts[1] - 1);
-                const monthExpenses = grouped[monthKey].sort((a,b) => new Date(b.date) - new Date(a.date));
-                const monthTotal = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
-                let html = `
-                    <div class="mb-4">
-                        <div class="flex justify-between items-center bg-[#1a1a1a] p-3 rounded-t-xl border border-gray-800 border-b-0">
-                            <h4 class="font-bold text-white capitalize">${d.toLocaleString('el-GR', { month: 'long', year: 'numeric' })}</h4>
-                            <span class="text-sm font-black text-red-500">Σύνολο: ${monthTotal}€</span>
-                        </div>
-                        <div class="bg-black/30 border border-gray-800 rounded-b-xl p-2 space-y-2">
-                `;
-                monthExpenses.forEach(e => {
-                    html += `
-                        <div class="flex justify-between items-start md:items-center bg-[#111] p-3 rounded border border-gray-800 text-sm gap-2">
-                            <div class="flex-1 flex flex-col md:flex-row md:items-center gap-2 overflow-hidden">
-                                <span class="text-gray-400 text-xs whitespace-nowrap min-w-[75px]">${formatDate(e.date)}</span>
-                                <span class="text-[10px] bg-gray-800 text-gray-300 px-2 py-0.5 rounded whitespace-nowrap w-max">${e.category || 'Γενικά'}</span>
-                                <span class="text-gray-200 truncate" title="${e.desc}">${e.desc}</span>
-                            </div>
-                            <div class="flex items-center gap-3 pl-2 shrink-0">
-                                <span class="font-bold text-red-500 whitespace-nowrap">-${e.amount}€</span>
-                                <button onclick="deleteExpense(${e.id})" class="text-gray-600 hover:text-red-500 text-lg leading-none">&times;</button>
-                            </div>
-                        </div>
-                    `;
-                });
-                html += `</div></div>`;
-                list.insertAdjacentHTML('beforeend', html);
-            });
-            if(sortedMonths.length === 0) list.innerHTML = '<p class="text-gray-500 text-sm text-center mt-4">Δεν υπάρχουν έξοδα ακόμα.</p>';
+        function deleteExpense(id) {
+            const e = db.expenses.find(x => x.id === id);
+            if (!e || !confirm(`Διαγραφή εξόδου «${e.desc}» (${money(e.amount)});`)) return;
+            db.expenses = db.expenses.filter(x => x.id !== id); saveToServer(); renderExpensesList();
         }
 
+        function renderExpensesList() {
+            const list = document.getElementById('expensesList');
+            const grouped = {};
+            db.expenses.forEach(e => { const k = (e.date || '').substring(0, 7) || 'χωρίς'; (grouped[k] = grouped[k] || []).push(e); });
+            const months = Object.keys(grouped).sort().reverse();
+            if (months.length === 0) { list.innerHTML = '<p class="text-gray-500 text-sm text-center mt-4">Δεν υπάρχουν έξοδα ακόμα.</p>'; return; }
+
+            list.innerHTML = months.map(k => {
+                const items = grouped[k].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                const total = items.reduce((s, e) => s + num(e.amount), 0);
+                const byCat = {};
+                items.forEach(e => byCat[e.category] = (byCat[e.category] || 0) + num(e.amount));
+                const catLine = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)}: ${money(v)}`).join(' · ');
+                return `
+                    <div class="mb-4">
+                        <div class="bg-[#1a1a1a] p-3 rounded-t-xl border border-gray-800 border-b-0">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-white">${/^\d{4}-\d{2}$/.test(k) ? ymLabel(k) : 'Χωρίς ημερομηνία'}</h4>
+                                <span class="text-sm font-black text-red-500">Σύνολο: ${money(total)}</span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 mt-1">${catLine}</p>
+                        </div>
+                        <div class="bg-black/30 border border-gray-800 rounded-b-xl p-2 space-y-2">
+                            ${items.map(e => `
+                                <div class="flex justify-between items-start md:items-center bg-[#111] p-3 rounded border border-gray-800 text-sm gap-2">
+                                    <div class="flex-1 flex flex-col md:flex-row md:items-center gap-2 overflow-hidden">
+                                        <span class="text-gray-400 text-xs whitespace-nowrap min-w-[75px]">${formatDate(e.date)}</span>
+                                        <span class="text-[10px] bg-gray-800 text-gray-300 px-2 py-0.5 rounded whitespace-nowrap w-max">${esc(e.category || 'Γενικά')}</span>
+                                        <span class="text-gray-200 truncate" title="${esc(e.desc)}">${esc(e.desc)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 pl-2 shrink-0">
+                                        <span class="font-bold text-red-500 whitespace-nowrap">-${money(e.amount)}</span>
+                                        <button onclick="deleteExpense(${e.id})" class="text-gray-600 hover:text-red-500 text-lg leading-none">&times;</button>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ================= CALENDAR =================
         function openCalendarModal() { renderCalendar(); document.getElementById('calendarModal').classList.remove('hidden'); }
         function closeCalendarModal() { document.getElementById('calendarModal').classList.add('hidden'); }
         function changeCalendarMonth(offset) {
@@ -594,197 +807,210 @@
             renderCalendar();
         }
         function renderCalendar() {
-            const date = new Date(currentCalYear, currentCalMonth, 1);
-            document.getElementById('calendarMonthYear').innerText = date.toLocaleString('el-GR', { month: 'long', year: 'numeric' });
-            const grid = document.getElementById('calendarDaysGrid');
-            grid.innerHTML = '';
+            document.getElementById('calendarMonthYear').innerText = ymLabel(`${currentCalYear}-${pad(currentCalMonth + 1)}`);
             const events = {};
             db.clients.forEach(c => {
                 if (c.status === 'inactive') return;
-                c.notes.forEach(n => { if (!events[n.date]) events[n.date] = []; events[n.date].push({ client: c.name, text: n.text }); });
+                c.notes.forEach(n => { (events[n.date] = events[n.date] || []).push({ id: c.id, client: c.name, text: n.text }); });
             });
             let firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
             firstDay = firstDay === 0 ? 6 : firstDay - 1;
             const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
-            for (let i = 0; i < firstDay; i++) grid.insertAdjacentHTML('beforeend', `<div class="bg-cardDark/30 border border-gray-800/50 rounded-lg"></div>`);
+            let html = '';
+            for (let i = 0; i < firstDay; i++) html += `<div class="bg-cardDark/30 border border-gray-800/50 rounded-lg"></div>`;
             for (let day = 1; day <= daysInMonth; day++) {
-                const dateString = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const isToday = dateString === today;
-                const dayEvents = events[dateString] || [];
-                let eventsHtml = dayEvents.map(ev => `
-                    <div class="mt-1 bg-brandRed/20 border border-brandRed/30 text-white text-[9px] md:text-[10px] p-1 rounded leading-tight overflow-hidden text-ellipsis whitespace-nowrap" title="${ev.client}: ${ev.text}">
-                        <strong class="text-brandRed">${ev.client}</strong>: ${ev.text}
-                    </div>
-                `).join('');
-                grid.insertAdjacentHTML('beforeend', `
+                const ds = `${currentCalYear}-${pad(currentCalMonth + 1)}-${pad(day)}`;
+                const isToday = ds === today;
+                const ev = (events[ds] || []).map(e => `
+                    <div onclick="closeCalendarModal(); openModal(${e.id})" class="mt-1 bg-brandRed/20 border border-brandRed/30 text-white text-[9px] md:text-[10px] p-1 rounded leading-tight overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer hover:bg-brandRed/40" title="${esc(e.client)}: ${esc(e.text)}">
+                        <strong class="text-brandRed">${esc(e.client)}</strong>: ${esc(e.text)}
+                    </div>`).join('');
+                html += `
                     <div class="calendar-day bg-[#111] border border-gray-800 rounded-lg p-1 md:p-2 flex flex-col ${isToday ? 'ring-1 ring-brandRed' : ''}">
                         <span class="text-xs font-bold ${isToday ? 'text-brandRed bg-brandRed/10 rounded px-1.5 w-fit' : 'text-gray-400'}">${day}</span>
-                        <div class="flex-1 overflow-y-auto mt-1 no-scrollbar">${eventsHtml}</div>
-                    </div>
-                `);
+                        <div class="flex-1 overflow-y-auto mt-1">${ev}</div>
+                    </div>`;
             }
+            document.getElementById('calendarDaysGrid').innerHTML = html;
         }
 
+        // ================= CLIENT MODAL =================
         function updatePipelineSelect(type, selectedVal) {
             const select = document.getElementById('modalClientPipeline');
-            let options = '';
-            if (type === 'video') {
-                const vOpts = ['Σενάρια', 'Γυρίσματα', 'Αναμονή', 'Παραδόθηκε'];
-                if (!vOpts.includes(selectedVal)) selectedVal = 'Σενάρια';
-                options = vOpts.map(o => `<option value="${o}" class="${pipelineColors[o].text}">${o}</option>`).join('');
-            } else {
-                const lOpts = ['Κατασκευή', 'Παραδόθηκε'];
-                if (!lOpts.includes(selectedVal)) selectedVal = 'Κατασκευή';
-                options = lOpts.map(o => `<option value="${o}" class="${pipelineColors[o].text}">${o}</option>`).join('');
-            }
-            select.innerHTML = options;
+            const opts = type === 'video' ? ['Σενάρια', 'Γυρίσματα', 'Αναμονή', 'Παραδόθηκε'] : ['Κατασκευή', 'Παραδόθηκε'];
+            if (!opts.includes(selectedVal)) selectedVal = opts[0];
+            select.innerHTML = opts.map(o => `<option value="${o}" class="${pipelineColors[o].text}">${o}</option>`).join('');
             select.value = selectedVal;
             updatePipelineColor(selectedVal);
             return selectedVal;
         }
 
         function openModal(id) {
-            activeClientId = id; const c = db.clients.find(x => x.id === id);
+            activeClientId = id; const c = getClient();
+            if (!c) return;
             document.getElementById('modalClientName').innerText = c.name;
             document.getElementById('modalClientStatus').value = c.status || 'active';
             document.getElementById('modalClientType').value = c.type || 'video';
-            
             updatePipelineSelect(c.type || 'video', c.pipeline);
-
             document.getElementById('newPayDate').value = today;
             document.getElementById('newNoteDate').value = today;
+            document.getElementById('newPayAmount').value = '';
             refreshModalUI(); document.getElementById('clientModal').classList.remove('hidden');
         }
         function closeModal() { activeClientId = null; document.getElementById('clientModal').classList.add('hidden'); }
-        
+
         function refreshModalUI() {
-            const c = db.clients.find(x => x.id === activeClientId);
-            const totalCost = c.months.reduce((sum, m) => sum + (parseFloat(m.cost) || 0), 0);
-            document.getElementById('modalTotalCostDisplay').innerText = `${totalCost}€`;
-            
-            document.getElementById('modalMonthsList').innerHTML = c.months.map(m => `
+            const c = getClient();
+            if (!c) return;
+            const total = clientTotal(c), paid = clientPaid(c), owed = round2(total - paid);
+            document.getElementById('modalClientName').innerText = c.name;
+            document.getElementById('modalTotalCostDisplay').innerText = money(total);
+            const owedEl = document.getElementById('modalOwed');
+            owedEl.innerText = owed < 0 ? `+${money(-owed)} (προπληρωμή)` : money(owed);
+            owedEl.className = 'font-black ' + (owed > 0 ? 'text-brandRed' : 'text-green-500');
+            document.getElementById('payFullBtn').classList.toggle('hidden', owed <= 0);
+
+            const priceInput = (m, field, def) => `<input type="number" step="any" value="${m[field] !== undefined ? m[field] : def}" onchange="updateMonth(${m.id}, '${field}', this.value)" class="no-spinners bg-transparent text-right w-10 outline-none p-0 border-b border-gray-700 focus:border-brandRed">€`;
+            const qtyCell = (m, icon, label, field, priceField, def) => `
+                <div>
+                    <label class="flex justify-between items-center text-[10px] text-gray-500 mb-1 px-1">
+                        <span>${icon} ${label}</span>
+                        <span class="flex items-center text-gray-400">${priceInput(m, priceField, def)}</span>
+                    </label>
+                    <input type="number" inputmode="numeric" value="${m[field] || 0}" onchange="updateMonth(${m.id}, '${field}', this.value)" class="w-full bg-black border border-gray-700 rounded text-center py-1.5 focus:border-brandRed outline-none font-bold">
+                </div>`;
+
+            const months = [...c.months].sort((a, b) => (b.ym || '').localeCompare(a.ym || ''));
+            document.getElementById('modalMonthsList').innerHTML = months.map(m => `
                 <div class="bg-[#111] p-3 rounded-lg border border-gray-800 text-sm mb-3 shadow-sm">
-                    <div class="flex justify-between items-center mb-3 border-b border-gray-800 pb-2">
-                        <input type="text" value="${m.name}" onchange="updateMonth(${m.id}, 'name', this.value)" class="bg-transparent text-white font-bold w-2/3 outline-none focus:border-gray-600 text-sm" placeholder="Περίοδος">
-                        <button onclick="deleteMonth(${m.id})" class="text-gray-500 hover:text-red-500 text-xs font-bold">&times; Διαγραφή</button>
+                    <div class="flex justify-between items-center mb-3 border-b border-gray-800 pb-2 gap-2">
+                        <input type="month" value="${m.ym || ''}" onchange="updateMonth(${m.id}, 'ym', this.value)" class="bg-transparent text-white font-bold outline-none text-sm [color-scheme:dark]" title="${esc(m.name)}">
+                        ${m.ym ? '' : `<span class="text-[10px] text-yellow-500 truncate" title="Όρισε μήνα για να μετράει στα στατιστικά">⚠ ${esc(m.name)}</span>`}
+                        <button onclick="deleteMonth(${m.id})" class="text-gray-500 hover:text-red-500 text-xs font-bold whitespace-nowrap">&times; Διαγραφή</button>
                     </div>
                     <div class="grid grid-cols-4 gap-2">
-                        <div>
-                            <label class="flex justify-between items-center text-[10px] text-gray-500 mb-1 px-1">
-                                <span>🎥 Vids</span>
-                                <span class="flex items-center text-gray-400">
-                                    <input type="number" value="${m.vPrice !== undefined ? m.vPrice : 50}" onchange="updateMonth(${m.id}, 'vPrice', this.value)" class="no-spinners bg-transparent text-right w-6 outline-none p-0 border-b border-gray-700 focus:border-brandRed">€
-                                </span>
-                            </label>
-                            <input type="number" value="${m.videos || 0}" onchange="updateMonth(${m.id}, 'videos', this.value)" class="w-full bg-black border border-gray-700 rounded text-center py-1.5 focus:border-brandRed outline-none font-bold">
-                        </div>
-                        <div>
-                            <label class="flex justify-between items-center text-[10px] text-gray-500 mb-1 px-1">
-                                <span>✂️ Edits</span>
-                                <span class="flex items-center text-gray-400">
-                                    <input type="number" value="${m.ePrice !== undefined ? m.ePrice : 25}" onchange="updateMonth(${m.id}, 'ePrice', this.value)" class="no-spinners bg-transparent text-right w-6 outline-none p-0 border-b border-gray-700 focus:border-brandRed">€
-                                </span>
-                            </label>
-                            <input type="number" value="${m.edits || 0}" onchange="updateMonth(${m.id}, 'edits', this.value)" class="w-full bg-black border border-gray-700 rounded text-center py-1.5 focus:border-brandRed outline-none font-bold">
-                        </div>
-                        <div>
-                            <label class="flex justify-between items-center text-[10px] text-gray-500 mb-1 px-1">
-                                <span>🌐 LP</span>
-                                <span class="flex items-center text-gray-400">
-                                    <input type="number" value="${m.lpPrice !== undefined ? m.lpPrice : 350}" onchange="updateMonth(${m.id}, 'lpPrice', this.value)" class="no-spinners bg-transparent text-right w-6 outline-none p-0 border-b border-gray-700 focus:border-brandRed">€
-                                </span>
-                            </label>
-                            <input type="number" value="${m.lps || 0}" onchange="updateMonth(${m.id}, 'lps', this.value)" class="w-full bg-black border border-gray-700 rounded text-center py-1.5 focus:border-brandRed outline-none font-bold">
-                        </div>
+                        ${qtyCell(m, '🎥', 'Vids', 'videos', 'vPrice', 50)}
+                        ${qtyCell(m, '✂️', 'Edits', 'edits', 'ePrice', 25)}
+                        ${qtyCell(m, '🌐', 'LP', 'lps', 'lpPrice', 350)}
                         <div>
                             <label class="block text-[10px] text-brandRed mb-1 text-right mt-1">Σύνολο €</label>
-                            <input type="number" value="${m.cost}" onchange="updateMonth(${m.id}, 'cost', this.value)" class="w-full bg-black border border-gray-700 rounded text-right pr-2 py-1.5 focus:border-brandRed outline-none text-brandRed font-black">
+                            <input type="number" step="any" inputmode="decimal" value="${m.cost}" onchange="updateMonth(${m.id}, 'cost', this.value)" class="w-full bg-black border border-gray-700 rounded text-right pr-2 py-1.5 focus:border-brandRed outline-none text-brandRed font-black">
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `).join('') || '<p class="text-gray-500 text-xs text-center py-2">Κανένας μήνας.</p>';
 
-            document.getElementById('modalTotalPaid').innerText = `${c.payments.reduce((sum, p) => sum + parseFloat(p.amount), 0)}€`;
-            document.getElementById('modalPaymentsList').innerHTML = c.payments.map(p => `
+            document.getElementById('modalTotalPaid').innerText = money(paid);
+            const pays = [...c.payments].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            document.getElementById('modalPaymentsList').innerHTML = pays.map(p => `
                 <div class="flex justify-between items-center bg-[#111] p-2 rounded border border-gray-800 text-sm">
                     <span class="text-gray-400 text-xs">${formatDate(p.date)}</span>
-                    <span class="font-bold text-white">+${p.amount}€</span>
+                    <span class="font-bold text-white">+${money(p.amount)}</span>
                     <button onclick="deletePayment(${p.id})" class="text-gray-600 hover:text-red-500 px-2">&times;</button>
                 </div>
-            `).join('');
-            document.getElementById('modalNotesList').innerHTML = c.notes.sort((a,b) => new Date(a.date) - new Date(b.date)).map(n => `
-                <div class="bg-[#111] p-3 rounded-lg border border-gray-800 text-sm relative group">
-                    <div class="text-[10px] text-blue-400 mb-1 font-bold">${formatDate(n.date)}</div>
-                    <div class="text-gray-200 pr-4">${n.text}</div>
+            `).join('') || '<p class="text-gray-600 text-xs text-center py-1">Καμία πληρωμή ακόμα.</p>';
+
+            const notes = [...c.notes].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            document.getElementById('modalNotesList').innerHTML = notes.map(n => `
+                <div class="bg-[#111] p-3 rounded-lg border ${n.date < today ? 'border-gray-800 opacity-60' : 'border-gray-800'} text-sm relative group">
+                    <div class="text-[10px] ${n.date < today ? 'text-gray-500' : 'text-blue-400'} mb-1 font-bold">${formatDate(n.date)}</div>
+                    <div class="text-gray-200 pr-4 break-words">${esc(n.text)}</div>
                     <button onclick="deleteNote(${n.id})" class="absolute top-2 right-2 text-gray-600 hover:text-red-500 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition">&times;</button>
                 </div>
-            `).join('');
+            `).join('') || '<p class="text-gray-600 text-xs text-center py-1">Καμία σημείωση.</p>';
         }
 
-        function updateStatus(val) { db.clients.find(x => x.id === activeClientId).status = val; saveToServer(); }
-        
-        function updateClientType(val) { 
-            const c = db.clients.find(x => x.id === activeClientId);
-            c.type = val; 
-            c.pipeline = updatePipelineSelect(val, c.pipeline);
-            saveToServer();
-            refreshModalUI();
+        function renameClient() {
+            const c = getClient();
+            const name = prompt('Νέο όνομα πελάτη:', c.name);
+            if (name && name.trim() && name.trim() !== c.name) { c.name = name.trim(); saveToServer(); refreshModalUI(); }
         }
-        
-        function updatePipeline(val) { db.clients.find(x => x.id === activeClientId).pipeline = val; updatePipelineColor(val); saveToServer(); }
-        
+        function updateStatus(val) { getClient().status = val; saveToServer(); }
+        function updateClientType(val) {
+            const c = getClient();
+            c.type = val;
+            c.pipeline = updatePipelineSelect(val, c.pipeline);
+            saveToServer(); refreshModalUI();
+        }
+        function updatePipeline(val) { getClient().pipeline = val; updatePipelineColor(val); saveToServer(); }
         function updatePipelineColor(val) {
             const select = document.getElementById('modalClientPipeline');
-            select.className = "bg-cardDark border border-gray-700 rounded px-2 py-1 text-xs outline-none font-bold cursor-pointer";
-            const colorClass = pipelineColors[val]?.text || 'text-white';
-            select.classList.add(colorClass);
+            select.className = "bg-cardDark border border-gray-700 rounded px-2 py-1 text-xs outline-none font-bold cursor-pointer " + (pipelineColors[val]?.text || 'text-white');
         }
 
-        function addMonth() { 
-            const currentMonthName = new Date().toLocaleString('el-GR', { month: 'long', year: 'numeric' }); 
-            const client = db.clients.find(x => x.id === activeClientId);
-            
-            let vp = 50, ep = 25, lpp = 350;
-            if (client.months.length > 0) {
-                const lastMonth = client.months[client.months.length - 1];
-                vp = lastMonth.vPrice !== undefined ? lastMonth.vPrice : 50;
-                ep = lastMonth.ePrice !== undefined ? lastMonth.ePrice : 25;
-                lpp = lastMonth.lpPrice !== undefined ? lastMonth.lpPrice : 350;
-            }
-
-            client.months.push({ 
-                id: Date.now(), name: currentMonthName, 
-                videos: 0, edits: 0, lps: 0, 
-                vPrice: vp, ePrice: ep, lpPrice: lpp, 
-                cost: 0 
-            }); 
-            saveToServer(); refreshModalUI(); 
+        function addMonth() {
+            const c = getClient();
+            const sorted = [...c.months].filter(m => m.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+            const last = sorted[sorted.length - 1] || c.months[c.months.length - 1];
+            const ym = last && last.ym ? shiftYm(last.ym, 1) : currentYm;
+            if (c.months.some(m => m.ym === ym) && !confirm(`Υπάρχει ήδη ${ymLabel(ym)}. Προσθήκη ξανά;`)) return;
+            const vp = last ? num(last.vPrice ?? 50) : 50, ep = last ? num(last.ePrice ?? 25) : 25, lpp = last ? num(last.lpPrice ?? 350) : 350;
+            c.months.push({ id: newId(), name: ymLabel(ym), ym, videos: 0, edits: 0, lps: 0, vPrice: vp, ePrice: ep, lpPrice: lpp, cost: 0 });
+            saveToServer(); refreshModalUI();
+            toast(`Προστέθηκε ${ymLabel(ym)}`);
         }
-        
-        function updateMonth(mId, field, val) { 
-            const m = db.clients.find(x => x.id === activeClientId).months.find(m => m.id === mId); 
-            if(m) { 
-                if (field === 'name') m[field] = val; 
-                else {
-                    m[field] = parseFloat(val) || 0; 
-                    if (['videos', 'edits', 'lps', 'vPrice', 'ePrice', 'lpPrice'].includes(field)) {
-                        const vp = m.vPrice !== undefined ? m.vPrice : 50;
-                        const ep = m.ePrice !== undefined ? m.ePrice : 25;
-                        const lpp = m.lpPrice !== undefined ? m.lpPrice : 350;
-                        m.cost = ((m.videos || 0) * vp) + ((m.edits || 0) * ep) + ((m.lps || 0) * lpp);
-                    }
+
+        function updateMonth(mId, field, val) {
+            const m = getClient().months.find(m => m.id === mId);
+            if (!m) return;
+            if (field === 'ym') {
+                if (!/^\d{4}-\d{2}$/.test(val)) return;
+                m.ym = val; m.name = ymLabel(val);
+            } else {
+                m[field] = num(val);
+                if (['videos', 'edits', 'lps', 'vPrice', 'ePrice', 'lpPrice'].includes(field)) {
+                    m.cost = round2(num(m.videos) * num(m.vPrice ?? 50) + num(m.edits) * num(m.ePrice ?? 25) + num(m.lps) * num(m.lpPrice ?? 350));
                 }
-                saveToServer(); refreshModalUI(); 
-            } 
+            }
+            saveToServer(); refreshModalUI();
         }
 
-        function deleteMonth(mId) { const c = db.clients.find(x => x.id === activeClientId); c.months = c.months.filter(m => m.id !== mId); saveToServer(); refreshModalUI(); }
-        function addPayment() { const amount = document.getElementById('newPayAmount').value; if(!amount) return; db.clients.find(x => x.id === activeClientId).payments.push({ id: Date.now(), date: document.getElementById('newPayDate').value, amount: parseFloat(amount) }); saveToServer(); refreshModalUI(); document.getElementById('newPayAmount').value = ''; }
-        function deletePayment(pid) { db.clients.find(x => x.id === activeClientId).payments = db.clients.find(x => x.id === activeClientId).payments.filter(p => p.id !== pid); saveToServer(); refreshModalUI(); }
-        function addNote() { const text = document.getElementById('newNoteText').value; if(!text) return; db.clients.find(x => x.id === activeClientId).notes.push({ id: Date.now(), date: document.getElementById('newNoteDate').value, text }); saveToServer(); refreshModalUI(); document.getElementById('newNoteText').value = ''; }
-        function deleteNote(nid) { db.clients.find(x => x.id === activeClientId).notes = db.clients.find(x => x.id === activeClientId).notes.filter(n => n.id !== nid); saveToServer(); refreshModalUI(); }
-        function deleteCurrentClient() { if(confirm('Διαγραφή Project οριστικά;')) { db.clients = db.clients.filter(c => c.id !== activeClientId); saveToServer(); closeModal(); } }
-        function formatDate(d) { if(!d) return ''; const parts = d.split('-'); return `${parts[2]}/${parts[1]}/${parts[0]}`; }
+        function deleteMonth(mId) {
+            const c = getClient(); const m = c.months.find(x => x.id === mId);
+            if (!m || !confirm(`Διαγραφή μήνα ${m.ym ? ymLabel(m.ym) : m.name} (${money(m.cost)});`)) return;
+            c.months = c.months.filter(x => x.id !== mId); saveToServer(); refreshModalUI();
+        }
+        function fillFullPayment() {
+            const c = getClient(); const owed = round2(clientTotal(c) - clientPaid(c));
+            if (owed > 0) document.getElementById('newPayAmount').value = owed;
+        }
+        function addPayment() {
+            const amount = num(document.getElementById('newPayAmount').value);
+            if (!amount) return;
+            getClient().payments.push({ id: newId(), date: document.getElementById('newPayDate').value || today, amount });
+            saveToServer(); refreshModalUI();
+            document.getElementById('newPayAmount').value = '';
+            toast(`Είσπραξη ${money(amount)} καταχωρήθηκε`);
+        }
+        function deletePayment(pid) {
+            const c = getClient(); const p = c.payments.find(x => x.id === pid);
+            if (!p || !confirm(`Διαγραφή πληρωμής ${money(p.amount)} (${formatDate(p.date)});`)) return;
+            c.payments = c.payments.filter(x => x.id !== pid); saveToServer(); refreshModalUI();
+        }
+        function addNote() {
+            const text = document.getElementById('newNoteText').value.trim();
+            if (!text) return;
+            getClient().notes.push({ id: newId(), date: document.getElementById('newNoteDate').value || today, text });
+            saveToServer(); refreshModalUI(); document.getElementById('newNoteText').value = '';
+        }
+        function deleteNote(nid) { const c = getClient(); c.notes = c.notes.filter(n => n.id !== nid); saveToServer(); refreshModalUI(); }
+        function deleteCurrentClient() {
+            const c = getClient();
+            if (confirm(`Διαγραφή του project «${c.name}» οριστικά;\n(Θα χαθούν και οι πληρωμές του)`)) {
+                db.clients = db.clients.filter(x => x.id !== activeClientId); closeModal(); saveToServer();
+            }
+        }
+
+        // Esc κλείνει παράθυρα
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (!document.getElementById('calendarModal').classList.contains('hidden')) closeCalendarModal();
+            else if (!document.getElementById('expensesModal').classList.contains('hidden')) closeExpensesModal();
+            else if (!document.getElementById('clientModal').classList.contains('hidden')) closeModal();
+        });
+
+        // Αυτόματη είσοδος αν έχει αποθηκευτεί PIN
+        if (localStorageGet(PIN_KEY)) unlockApp(true);
     </script>
 </body>
 </html>
