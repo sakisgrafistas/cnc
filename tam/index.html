@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow">
-    <title>Click & Clip | Agency OS v2.4</title>
+    <title>Click & Clip | Agency OS v2.5</title>
 
     <!-- Εικονίδια App & Favicon -->
     <link rel="icon" type="image/png" href="favicon.png">
@@ -55,6 +55,11 @@
         .kpi-sub b { color: #d1d5db; font-weight: 600; }
         @media (min-width: 768px) { .kpi-value { font-size: 1.65rem; } }
 
+        .seg { display: inline-flex; background: #111; border: 1px solid rgba(255,255,255,.07); border-radius: .6rem; padding: 3px; }
+        .seg button { padding: .35rem .9rem; font-size: .8rem; font-weight: 600; color: #9ca3af; border-radius: .45rem; transition: background .15s, color .15s; }
+        .seg button:hover { color: #fff; }
+        .seg button.on { background: #FF3333; color: #fff; }
+
         /* Fields */
         .field { background: #0a0a0a; border: 1px solid rgba(255,255,255,.1); border-radius: .5rem; padding: .55rem .75rem; color: #fff; outline: none; transition: border-color .15s; }
         .field:focus { border-color: #FF3333; }
@@ -92,7 +97,7 @@
     <!-- PIN SECURITY OVERLAY -->
     <div id="pinScreen" class="fixed inset-0 bg-brandDark z-[100] flex flex-col items-center justify-center p-4">
         <h1 class="text-4xl font-black text-white mb-2 tracking-wider">CLICK<span class="text-brandRed">&</span>CLIP</h1>
-        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.4</span> • Secure Access</p>
+        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.5</span> • Secure Access</p>
 
         <input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="PIN" class="bg-cardDark border border-gray-700 rounded-lg px-6 py-4 text-white text-center text-2xl tracking-widest focus:border-brandRed outline-none mb-3 w-full max-w-xs shadow-2xl" onkeyup="if(event.key === 'Enter') unlockApp()">
         <label class="flex items-center gap-2 text-gray-400 text-sm mb-4 w-full max-w-xs cursor-pointer select-none">
@@ -145,13 +150,17 @@
                 <!-- Overview -->
                 <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
-                        <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mb-2">Επισκόπηση μήνα</p>
+                        <div class="seg mb-3">
+                            <button data-mode="month" onclick="setDashMode('month')">Μήνας</button>
+                            <button data-mode="year" onclick="setDashMode('year')">Έτος</button>
+                            <button data-mode="all" onclick="setDashMode('all')">Σύνολο</button>
+                        </div>
                         <div class="flex items-center gap-1">
-                            <button onclick="changeDashMonth(-1)" class="icon-btn" title="Προηγούμενος μήνας">
+                            <button id="dashPrev" onclick="changeDashMonth(-1)" class="icon-btn" title="Προηγούμενο">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                             </button>
                             <h1 id="trackerMonthName" class="text-2xl md:text-3xl font-black min-w-[210px] md:min-w-[250px] text-center">-</h1>
-                            <button onclick="changeDashMonth(1)" class="icon-btn" title="Επόμενος μήνας">
+                            <button id="dashNext" onclick="changeDashMonth(1)" class="icon-btn" title="Επόμενο">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                             </button>
                             <button id="dashTodayBtn" onclick="changeDashMonth(0)" class="hidden ml-2 text-xs font-semibold text-gray-400 hover:text-white border border-white/10 rounded-md px-2 py-1">Σήμερα</button>
@@ -174,23 +183,32 @@
                     <div class="kpi">
                         <p class="kpi-label"><span class="bg-green-500"></span>Εισπράξεις</p>
                         <p class="kpi-value" id="statPaid">0€</p>
-                        <p class="kpi-sub">Σύνολο <b id="statPaidAll">0€</b></p>
+                        <p class="kpi-sub" id="statPaidSub"></p>
                     </div>
                     <div class="kpi">
                         <p class="kpi-label"><span class="bg-orange-500"></span>Έξοδα</p>
                         <p class="kpi-value" id="statExpenses">0€</p>
-                        <p class="kpi-sub">Σύνολο <b id="statExpensesAll">0€</b></p>
+                        <p class="kpi-sub" id="statExpensesSub"></p>
                     </div>
                     <div class="kpi">
                         <p class="kpi-label"><span class="bg-white"></span>Καθαρό</p>
                         <p class="kpi-value" id="statNet">0€</p>
-                        <p class="kpi-sub">Εισπράξεις − Έξοδα</p>
+                        <p class="kpi-sub" id="statNetSub"></p>
                     </div>
                     <div class="kpi col-span-2 lg:col-span-1 !border-brandRed/30 !bg-brandRed/[0.07]">
                         <p class="kpi-label !text-brandRed"><span class="bg-brandRed"></span>Μας χρωστάνε</p>
                         <p class="kpi-value !text-brandRed" id="statOwed">0€</p>
                         <p class="kpi-sub"><b id="statOwedCount">0</b> πελάτες με υπόλοιπο</p>
                     </div>
+                </section>
+
+                <!-- Ετήσιο ημερολόγιο / ανά έτος -->
+                <section id="periodGridSection" class="hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold" id="periodGridTitle">Ανά μήνα</h3>
+                        <p class="text-[11px] text-gray-500 hidden sm:block">Πάτα σε ένα κουτάκι για λεπτομέρειες</p>
+                    </div>
+                    <div id="periodGrid" class="grid grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 sm:gap-3"></div>
                 </section>
 
                 <!-- Clients -->
@@ -716,53 +734,147 @@
         });
 
         // ================= DASHBOARD =================
+        let dashMode = localStorageGet('cnc_tam_mode') || 'month';
+        if (!['month', 'year', 'all'].includes(dashMode)) dashMode = 'month';
+        let dashYear = Number(currentYm.slice(0, 4));
+
+        function setDashMode(mode, ym) {
+            dashMode = mode;
+            if (ym) { dashYm = ym; dashYear = Number(ym.slice(0, 4)); }
+            localStorageSet('cnc_tam_mode', mode);
+            renderDashboard();
+            document.querySelector('main .overflow-y-auto').scrollTo({ top: 0, behavior: 'smooth' });
+        }
         function changeDashMonth(delta) {
-            dashYm = delta === 0 ? currentYm : shiftYm(dashYm, delta);
+            if (dashMode === 'year') dashYear = delta === 0 ? Number(currentYm.slice(0, 4)) : dashYear + delta;
+            else dashYm = delta === 0 ? currentYm : shiftYm(dashYm, delta);
             renderDashboard();
         }
 
-        function renderDashboard() {
-            document.getElementById('trackerMonthName').innerText = ymLabel(dashYm);
-            document.getElementById('dashTodayBtn').classList.toggle('hidden', dashYm === currentYm);
-
-            let videoRev = 0, landingRev = 0, vids = 0, edits = 0, lps = 0;
-            let paidMonth = 0, paidAll = 0, owedAll = 0, owedCount = 0;
-
+        // Σύνολα για μια περίοδο: prefix "2026-11" (μήνας), "2026" (έτος) ή null (όλα)
+        function periodStats(prefix) {
+            const inP = (s) => prefix === null || (s || '').startsWith(prefix);
+            const r = { videoRev: 0, landingRev: 0, vids: 0, edits: 0, lps: 0, paid: 0, exp: 0 };
             db.clients.forEach(c => {
-                c.months.filter(m => m.ym === dashYm).forEach(m => {
-                    if (c.type === 'landing') landingRev += num(m.cost); else videoRev += num(m.cost);
-                    vids += parseInt(m.videos || 0); edits += parseInt(m.edits || 0); lps += parseInt(m.lps || 0);
+                c.months.filter(m => prefix === null || (m.ym && inP(m.ym))).forEach(m => {
+                    if (c.type === 'landing') r.landingRev += num(m.cost); else r.videoRev += num(m.cost);
+                    r.vids += parseInt(m.videos || 0); r.edits += parseInt(m.edits || 0); r.lps += parseInt(m.lps || 0);
                 });
-                c.payments.forEach(p => {
-                    paidAll += num(p.amount);
-                    if ((p.date || '').startsWith(dashYm)) paidMonth += num(p.amount);
-                });
-                const owed = round2(clientTotal(c) - clientPaid(c));
-                if (owed > 0) { owedAll += owed; owedCount++; }
+                c.payments.forEach(p => { if (inP(p.date)) r.paid += num(p.amount); });
             });
+            db.expenses.forEach(e => { if (inP(e.date)) r.exp += num(e.amount); });
+            r.revenue = r.videoRev + r.landingRev;
+            r.net = r.paid - r.exp;
+            return r;
+        }
+        // Όλοι οι μήνες/χρόνια που έχουν κίνηση
+        function activeYms() {
+            const set = new Set();
+            db.clients.forEach(c => {
+                c.months.forEach(m => m.ym && set.add(m.ym));
+                c.payments.forEach(p => p.date && set.add(p.date.slice(0, 7)));
+            });
+            db.expenses.forEach(e => e.date && set.add(e.date.slice(0, 7)));
+            return [...set].filter(x => /^\d{4}-\d{2}$/.test(x)).sort();
+        }
 
-            const expAll = db.expenses.reduce((s, e) => s + num(e.amount), 0);
-            const expMonth = db.expenses.filter(e => (e.date || '').startsWith(dashYm)).reduce((s, e) => s + num(e.amount), 0);
-            const net = paidMonth - expMonth;
+        function renderDashboard() {
+            document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === dashMode));
+            const isAll = dashMode === 'all';
+            document.getElementById('dashPrev').classList.toggle('invisible', isAll);
+            document.getElementById('dashNext').classList.toggle('invisible', isAll);
 
-            document.getElementById('statRevenue').innerText = money(videoRev + landingRev);
-            document.getElementById('statVideoRev').innerText = money(videoRev);
-            document.getElementById('statLandingRev').innerText = money(landingRev);
-            document.getElementById('statPaid').innerText = money(paidMonth);
-            document.getElementById('statPaidAll').innerText = money(paidAll);
-            document.getElementById('statExpenses').innerText = money(expMonth);
-            document.getElementById('statExpensesAll').innerText = money(expAll);
+            let prefix, title, atCurrent, cmp, cmpLabel;
+            if (dashMode === 'month') {
+                prefix = dashYm; title = ymLabel(dashYm); atCurrent = dashYm === currentYm;
+                cmpLabel = `Έτος ${dashYm.slice(0, 4)}`; cmp = periodStats(dashYm.slice(0, 4));
+            } else if (dashMode === 'year') {
+                prefix = String(dashYear); title = `Έτος ${dashYear}`; atCurrent = String(dashYear) === currentYm.slice(0, 4);
+                cmpLabel = 'Σύνολο'; cmp = periodStats(null);
+            } else {
+                prefix = null; title = 'Όλα τα έτη'; atCurrent = true;
+                const n = Math.max(1, activeYms().length);
+                const all = periodStats(null);
+                cmpLabel = 'Μ.Ο./μήνα'; cmp = { paid: all.paid / n, exp: all.exp / n, net: all.net / n };
+            }
+            document.getElementById('trackerMonthName').innerText = title;
+            document.getElementById('dashTodayBtn').classList.toggle('hidden', atCurrent);
+
+            const s = periodStats(prefix);
+            document.getElementById('statRevenue').innerText = money(s.revenue);
+            document.getElementById('statVideoRev').innerText = money(s.videoRev);
+            document.getElementById('statLandingRev').innerText = money(s.landingRev);
+            document.getElementById('statPaid').innerText = money(s.paid);
+            document.getElementById('statExpenses').innerText = money(s.exp);
             const netEl = document.getElementById('statNet');
-            netEl.innerText = money(net);
-            netEl.className = 'kpi-value' + (net < 0 ? ' !text-red-500' : '');
+            netEl.innerText = money(s.net);
+            netEl.className = 'kpi-value' + (s.net < 0 ? ' !text-red-500' : '');
+            document.getElementById('statPaidSub').innerHTML = `${cmpLabel} <b>${money(cmp.paid)}</b>`;
+            document.getElementById('statExpensesSub').innerHTML = `${cmpLabel} <b>${money(cmp.exp)}</b>`;
+            document.getElementById('statNetSub').innerHTML = `${cmpLabel} <b class="${cmp.net < 0 ? '!text-red-400' : ''}">${money(cmp.net)}</b>`;
+
+            let owedAll = 0, owedCount = 0;
+            db.clients.forEach(c => { const o = round2(clientTotal(c) - clientPaid(c)); if (o > 0) { owedAll += o; owedCount++; } });
             document.getElementById('statOwed').innerText = money(owedAll);
             document.getElementById('statOwedCount').innerText = owedCount;
 
-            document.getElementById('globalVideos').innerText = vids;
-            document.getElementById('globalEdits').innerText = edits;
-            document.getElementById('globalLPs').innerText = lps;
+            document.getElementById('globalVideos').innerText = s.vids;
+            document.getElementById('globalEdits').innerText = s.edits;
+            document.getElementById('globalLPs').innerText = s.lps;
 
+            renderPeriodGrid();
             renderClients();
+        }
+
+        // Ημερολόγιο έτους (12 μήνες) ή ένα κουτάκι ανά έτος
+        function renderPeriodGrid() {
+            const section = document.getElementById('periodGridSection');
+            if (dashMode === 'month') { section.classList.add('hidden'); return; }
+            section.classList.remove('hidden');
+
+            let cells;
+            if (dashMode === 'year') {
+                document.getElementById('periodGridTitle').innerText = `Ημερολόγιο ${dashYear}`;
+                cells = Array.from({ length: 12 }, (_, i) => {
+                    const ym = `${dashYear}-${pad(i + 1)}`;
+                    const label = ymLabel(ym).split(' ')[0];
+                    return { key: ym, label, stats: periodStats(ym), current: ym === currentYm, future: ym > currentYm, onclick: `setDashMode('month','${ym}')` };
+                });
+            } else {
+                document.getElementById('periodGridTitle').innerText = 'Ανά έτος';
+                const years = [...new Set(activeYms().map(x => x.slice(0, 4)))];
+                if (!years.includes(currentYm.slice(0, 4))) years.push(currentYm.slice(0, 4));
+                cells = years.sort().reverse().map(y => ({ key: y, label: y, stats: periodStats(y), current: y === currentYm.slice(0, 4), future: false, onclick: `dashYear=${Number(y)}; setDashMode('year')` }));
+            }
+
+            const maxFlow = Math.max(1, ...cells.map(c => Math.max(c.stats.paid, c.stats.exp)));
+            document.getElementById('periodGrid').innerHTML = cells.map(({ label, stats: st, current, future, onclick }) => {
+                const empty = !st.paid && !st.exp && !st.revenue;
+                const netColor = st.net > 0 ? 'text-green-400' : (st.net < 0 ? 'text-red-400' : 'text-gray-500');
+                return `
+                    <button onclick="${onclick}" class="text-left bg-cardDark border ${current ? 'border-brandRed/50 ring-1 ring-brandRed/30' : 'border-white/[0.07]'} ${future && empty ? 'opacity-40' : ''} rounded-xl p-2.5 sm:p-3 hover:border-white/25 hover:-translate-y-0.5 transition flex flex-col gap-1.5 sm:gap-2 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold truncate ${current ? 'text-brandRed' : 'text-white'}">${label}</span>
+                            ${current ? '<span class="hidden sm:inline text-[9px] font-bold uppercase tracking-wider text-brandRed bg-brandRed/10 px-1.5 py-0.5 rounded">Τώρα</span>' : ''}
+                        </div>
+                        <div>
+                            <p class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Καθαρό</p>
+                            <p class="text-sm sm:text-xl font-black ${netColor} leading-tight truncate">${empty ? '—' : money(st.net)}</p>
+                        </div>
+                        ${empty ? '' : `<div class="sm:hidden text-[10px] leading-snug"><p class="text-green-400 truncate">+${money(st.paid)}</p><p class="text-orange-400 truncate">${st.exp ? '−' + money(st.exp) : '0€'}</p></div>`}
+                        <div class="hidden sm:block space-y-1">
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <div class="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-green-500 rounded-full" style="width:${st.paid / maxFlow * 100}%"></div></div>
+                                <span class="text-gray-300 w-16 text-right">${money(st.paid)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <div class="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-orange-500 rounded-full" style="width:${st.exp / maxFlow * 100}%"></div></div>
+                                <span class="text-gray-400 w-16 text-right">${st.exp ? '−' + money(st.exp) : '0€'}</span>
+                            </div>
+                        </div>
+                        <p class="hidden sm:block text-[10px] text-gray-500">Τζίρος <b class="text-gray-300 font-semibold">${money(st.revenue)}</b></p>
+                    </button>`;
+            }).join('');
         }
 
         function renderClients() {
