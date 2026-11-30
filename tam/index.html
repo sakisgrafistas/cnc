@@ -4,17 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow">
-    <title>Click & Clip | Agency OS v2.3</title>
+    <title>Click & Clip | Agency OS v2.4</title>
 
     <!-- Εικονίδια App & Favicon -->
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] },
                     colors: {
                         brandRed: '#FF3333',
                         brandDark: '#0A0A0A',
@@ -29,7 +33,45 @@
         ::-webkit-scrollbar-track { background: #0A0A0A; }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #FF3333; }
-        input, select, button { font-size: 16px !important; }
+        input, select, textarea { font-size: 16px !important; }
+        body { -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+
+        /* Header buttons */
+        .nav-btn { display: flex; align-items: center; gap: .5rem; height: 38px; padding: 0 .7rem; border-radius: .5rem; color: #d1d5db; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); font-size: .875rem; font-weight: 600; transition: background .15s, color .15s; }
+        .nav-btn:hover { background: rgba(255,255,255,.09); color: #fff; }
+        .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .icon-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: .5rem; color: #9ca3af; transition: background .15s, color .15s; }
+        .icon-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .icon-btn svg { width: 20px; height: 20px; }
+
+        /* Overview */
+        .prod-pill { display: flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border-radius: 999px; background: #111; border: 1px solid rgba(255,255,255,.07); font-size: .8rem; color: #9ca3af; }
+        .prod-pill b { color: #fff; font-weight: 800; font-size: .95rem; }
+        .kpi { background: #111; border: 1px solid rgba(255,255,255,.07); border-radius: .9rem; padding: .9rem 1rem; }
+        .kpi-label { display: flex; align-items: center; gap: .4rem; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; }
+        .kpi-label span { width: 6px; height: 6px; border-radius: 999px; }
+        .kpi-value { font-size: 1.5rem; font-weight: 900; color: #fff; margin-top: .3rem; letter-spacing: -.01em; }
+        .kpi-sub { font-size: .7rem; color: #6b7280; margin-top: .15rem; }
+        .kpi-sub b { color: #d1d5db; font-weight: 600; }
+        @media (min-width: 768px) { .kpi-value { font-size: 1.65rem; } }
+
+        /* Fields */
+        .field { background: #0a0a0a; border: 1px solid rgba(255,255,255,.1); border-radius: .5rem; padding: .55rem .75rem; color: #fff; outline: none; transition: border-color .15s; }
+        .field:focus { border-color: #FF3333; }
+        .field-label { display: block; font-size: .72rem; font-weight: 600; color: #9ca3af; margin-bottom: .35rem; }
+
+        /* Service boxes (new project) */
+        .svc { background: #0a0a0a; border: 1px solid rgba(255,255,255,.08); border-radius: .7rem; padding: .6rem; }
+        .svc-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .5rem; font-size: .78rem; font-weight: 600; color: #d1d5db; }
+        .svc-head > span:first-child { display: flex; align-items: center; gap: .4rem; }
+        .svc-head i { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+        .svc-label { background: transparent; outline: none; border-bottom: 1px dashed rgba(255,255,255,.2); width: 100%; min-width: 0; color: #d8b4fe; font-weight: 600; }
+        .svc-price { display: flex; align-items: center; color: #9ca3af; font-size: .75rem; flex-shrink: 0; }
+        .svc-price input { width: 3rem; background: transparent; text-align: right; outline: none; border-bottom: 1px dashed rgba(255,255,255,.2); color: #fff; font-weight: 700; padding: 0; }
+        .stepper { display: flex; align-items: center; background: #141414; border: 1px solid rgba(255,255,255,.08); border-radius: .5rem; overflow: hidden; }
+        .stepper button { width: 38px; height: 38px; font-size: 1.15rem; color: #9ca3af; flex-shrink: 0; }
+        .stepper button:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .stepper input { flex: 1; min-width: 0; background: transparent; text-align: center; font-weight: 800; outline: none; color: #fff; }
 
         .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
         .calendar-day { min-height: 80px; }
@@ -50,7 +92,7 @@
     <!-- PIN SECURITY OVERLAY -->
     <div id="pinScreen" class="fixed inset-0 bg-brandDark z-[100] flex flex-col items-center justify-center p-4">
         <h1 class="text-4xl font-black text-white mb-2 tracking-wider">CLICK<span class="text-brandRed">&</span>CLIP</h1>
-        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.3</span> • Secure Access</p>
+        <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v2.4</span> • Secure Access</p>
 
         <input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="PIN" class="bg-cardDark border border-gray-700 rounded-lg px-6 py-4 text-white text-center text-2xl tracking-widest focus:border-brandRed outline-none mb-3 w-full max-w-xs shadow-2xl" onkeyup="if(event.key === 'Enter') unlockApp()">
         <label class="flex items-center gap-2 text-gray-400 text-sm mb-4 w-full max-w-xs cursor-pointer select-none">
@@ -64,164 +106,182 @@
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-full overflow-hidden relative hidden" id="mainContent">
 
-        <header class="p-3 md:p-5 border-b border-gray-800 bg-[#050505] z-10 shrink-0 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div>
-                <h2 class="text-xl md:text-2xl font-black flex items-center gap-2 tracking-wider">
-                    CLICK<span class="text-brandRed">&</span>CLIP
-                </h2>
-                <div class="flex items-center gap-2 mt-1">
-                    <span class="text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest">Agency OS <span class="text-white">v2.3</span></span>
-                    <button id="syncBadge" onclick="retrySave()" class="text-[9px] md:text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 px-2 py-0.5 rounded"></button>
+        <header class="px-4 md:px-8 py-3 border-b border-white/5 bg-[#070707] z-10 shrink-0 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="favicon.png" alt="" class="w-9 h-9 rounded-lg hidden sm:block">
+                <div class="min-w-0">
+                    <h2 class="text-lg md:text-xl font-black tracking-wider leading-none">CLICK<span class="text-brandRed">&amp;</span>CLIP</h2>
+                    <div class="flex items-center gap-2 mt-1.5">
+                        <span class="text-[10px] text-gray-500 font-semibold uppercase tracking-widest hidden sm:inline">Agency OS</span>
+                        <button id="syncBadge" onclick="retrySave()" class="text-[10px] font-bold tracking-wide uppercase flex items-center gap-1 px-2 py-0.5 rounded"></button>
+                    </div>
                 </div>
             </div>
-            <div class="flex gap-2 w-full sm:w-auto">
-                <button onclick="openCalendarModal()" class="flex-1 sm:flex-none bg-blue-600/20 text-blue-400 hover:bg-blue-600/40 border border-blue-600/30 px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center justify-center gap-2">
-                    📅 <span>Ημερολόγιο</span>
+            <nav class="flex items-center gap-1.5">
+                <button onclick="openCalendarModal()" class="nav-btn" title="Ημερολόγιο">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span class="hidden md:inline">Ημερολόγιο</span>
                 </button>
-                <button onclick="openExpensesModal()" class="flex-1 sm:flex-none bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition flex items-center justify-center gap-2">
-                    💶 <span>Έξοδα</span>
+                <button onclick="openExpensesModal()" class="nav-btn" title="Έξοδα">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                    <span class="hidden md:inline">Έξοδα</span>
                 </button>
-                <button onclick="downloadBackup()" title="Λήψη backup (JSON)" class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition">⬇</button>
-                <button onclick="lockApp()" title="Κλείδωμα" class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-xs md:text-sm font-bold transition">🔒</button>
-            </div>
+                <button onclick="downloadBackup()" class="nav-btn" title="Λήψη backup">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                </button>
+                <button onclick="lockApp()" class="nav-btn" title="Κλείδωμα">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </button>
+                <button onclick="openNewClientModal()" class="hidden sm:flex items-center gap-1.5 h-[38px] bg-brandRed hover:bg-red-600 text-white text-sm font-bold px-4 rounded-lg ml-1 transition shadow-lg shadow-brandRed/20">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Νέο Project
+                </button>
+            </nav>
         </header>
 
-        <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-20">
-            <div class="mb-8 space-y-4">
-                <!-- Month selector + production -->
-                <div class="bg-[#111] border border-gray-800 rounded-xl p-4 md:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div class="flex flex-col gap-3 w-full">
-                        <div class="flex items-center gap-3 flex-wrap">
-                            <div class="flex items-center bg-gray-800 rounded-lg overflow-hidden">
-                                <button onclick="changeDashMonth(-1)" class="px-3 py-1 hover:bg-gray-700 transition">◀</button>
-                                <span id="trackerMonthName" class="px-3 py-1 font-bold text-sm min-w-[140px] text-center">-</span>
-                                <button onclick="changeDashMonth(1)" class="px-3 py-1 hover:bg-gray-700 transition">▶</button>
-                            </div>
-                            <button id="dashTodayBtn" onclick="changeDashMonth(0)" class="text-xs text-gray-400 hover:text-white underline hidden">Τρέχων μήνας</button>
-                        </div>
-                        <div class="flex gap-6 md:gap-10">
-                            <div class="flex items-center gap-2">
-                                <span class="text-3xl font-black text-brandRed" id="globalVideos">0</span>
-                                <span class="text-gray-400 text-xs md:text-sm leading-tight">Videos</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-3xl font-black text-blue-400" id="globalEdits">0</span>
-                                <span class="text-gray-400 text-xs md:text-sm leading-tight">Edits</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-3xl font-black text-green-400" id="globalLPs">0</span>
-                                <span class="text-gray-400 text-xs md:text-sm leading-tight">Landing<br>Pages</span>
-                            </div>
+        <div class="flex-1 overflow-y-auto">
+            <div class="max-w-7xl mx-auto p-4 md:p-8 pb-28 space-y-6">
+
+                <!-- Overview -->
+                <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mb-2">Επισκόπηση μήνα</p>
+                        <div class="flex items-center gap-1">
+                            <button onclick="changeDashMonth(-1)" class="icon-btn" title="Προηγούμενος μήνας">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <h1 id="trackerMonthName" class="text-2xl md:text-3xl font-black min-w-[210px] md:min-w-[250px] text-center">-</h1>
+                            <button onclick="changeDashMonth(1)" class="icon-btn" title="Επόμενος μήνας">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                            <button id="dashTodayBtn" onclick="changeDashMonth(0)" class="hidden ml-2 text-xs font-semibold text-gray-400 hover:text-white border border-white/10 rounded-md px-2 py-1">Σήμερα</button>
                         </div>
                     </div>
-                </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <div class="prod-pill"><span class="w-1.5 h-1.5 rounded-full bg-brandRed"></span><b id="globalVideos">0</b> videos</div>
+                        <div class="prod-pill"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span><b id="globalEdits">0</b> edits</div>
+                        <div class="prod-pill"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span><b id="globalLPs">0</b> landing</div>
+                    </div>
+                </section>
 
-                <!-- Month cash stats -->
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-                    <div class="bg-blue-900/10 border border-blue-900/30 px-4 py-3 rounded-xl flex flex-col justify-center relative overflow-hidden">
-                        <div class="absolute left-0 top-0 h-full w-1 bg-blue-500"></div>
-                        <p class="text-[10px] md:text-xs text-blue-400 uppercase font-bold">Τζιρος Μηνα</p>
-                        <p class="text-lg md:text-xl font-black text-white" id="statRevenue">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1">Video <span id="statVideoRev" class="text-gray-300">0€</span> · LP <span id="statLandingRev" class="text-gray-300">0€</span></p>
+                <!-- KPIs -->
+                <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="kpi">
+                        <p class="kpi-label"><span class="bg-blue-500"></span>Τζίρος</p>
+                        <p class="kpi-value" id="statRevenue">0€</p>
+                        <p class="kpi-sub">Video <b id="statVideoRev">0€</b> · LP <b id="statLandingRev">0€</b></p>
                     </div>
-                    <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Εισπραξεις Μηνα</p>
-                        <p class="text-lg md:text-xl font-black text-green-400" id="statPaid">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1">Σύνολο: <span id="statPaidAll" class="text-gray-300">0€</span></p>
+                    <div class="kpi">
+                        <p class="kpi-label"><span class="bg-green-500"></span>Εισπράξεις</p>
+                        <p class="kpi-value" id="statPaid">0€</p>
+                        <p class="kpi-sub">Σύνολο <b id="statPaidAll">0€</b></p>
                     </div>
-                    <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Εξοδα Μηνα</p>
-                        <p class="text-lg md:text-xl font-black text-red-500" id="statExpenses">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1">Σύνολο: <span id="statExpensesAll" class="text-gray-300">0€</span></p>
+                    <div class="kpi">
+                        <p class="kpi-label"><span class="bg-orange-500"></span>Έξοδα</p>
+                        <p class="kpi-value" id="statExpenses">0€</p>
+                        <p class="kpi-sub">Σύνολο <b id="statExpensesAll">0€</b></p>
                     </div>
-                    <div class="bg-cardDark border border-gray-800 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-gray-500 uppercase">Καθαρο Μηνα</p>
-                        <p class="text-lg md:text-xl font-black" id="statNet">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1">Εισπράξεις − Έξοδα</p>
+                    <div class="kpi">
+                        <p class="kpi-label"><span class="bg-white"></span>Καθαρό</p>
+                        <p class="kpi-value" id="statNet">0€</p>
+                        <p class="kpi-sub">Εισπράξεις − Έξοδα</p>
                     </div>
-                    <div class="col-span-2 md:col-span-1 bg-brandRed/10 border border-brandRed/20 px-4 py-3 rounded-xl flex flex-col justify-center">
-                        <p class="text-[10px] md:text-xs text-brandRed uppercase">Μας Χρωστανε</p>
-                        <p class="text-lg md:text-xl font-black text-brandRed" id="statOwed">0€</p>
-                        <p class="text-[10px] text-gray-500 mt-1"><span id="statOwedCount">0</span> πελάτες με υπόλοιπο</p>
+                    <div class="kpi col-span-2 lg:col-span-1 !border-brandRed/30 !bg-brandRed/[0.07]">
+                        <p class="kpi-label !text-brandRed"><span class="bg-brandRed"></span>Μας χρωστάνε</p>
+                        <p class="kpi-value !text-brandRed" id="statOwed">0€</p>
+                        <p class="kpi-sub"><b id="statOwedCount">0</b> πελάτες με υπόλοιπο</p>
                     </div>
-                </div>
-            </div>
+                </section>
 
-            <div class="bg-cardDark border border-gray-800 rounded-2xl p-4 md:p-6 mb-8">
-                <h3 class="text-lg font-bold mb-4 flex items-center"><span class="text-brandRed mr-2">➕</span> Νέο Project</h3>
-                <form id="addClientForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3 md:gap-4 items-end">
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs text-gray-400 mb-1">Όνομα & Τύπος</label>
+                <!-- Clients -->
+                <section>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pt-2">
+                        <h3 class="text-lg font-bold">Πελάτες <span id="clientCount" class="text-gray-500 font-medium text-sm ml-1"></span></h3>
                         <div class="flex gap-2">
-                            <input type="text" id="newClientName" placeholder="Όνομα..." required class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-3 py-3 md:py-2 text-white focus:border-brandRed outline-none">
-                            <select id="newClientType" class="bg-[#0a0a0a] border border-gray-700 rounded-lg px-2 text-white focus:border-brandRed outline-none w-36">
-                                <option value="video">Παραγωγή Video</option>
-                                <option value="landing">Landing Page</option>
+                            <div class="relative flex-1 sm:w-64">
+                                <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <input type="search" id="clientSearch" oninput="renderClients()" placeholder="Αναζήτηση..." class="field w-full pl-9">
+                            </div>
+                            <select id="clientFilter" onchange="renderClients()" class="field">
+                                <option value="all">Όλοι</option>
+                                <option value="active">Ενεργοί</option>
+                                <option value="owed">Με υπόλοιπο</option>
+                                <option value="video">Video</option>
+                                <option value="landing">Landing</option>
                             </select>
                         </div>
                     </div>
-                    <div>
-                        <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                            <span>🎥 Videos</span>
-                            <span class="flex items-center text-brandRed font-bold text-[11px]">
-                                <input type="number" id="newClientVPrice" value="50" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-brandRed p-0">€
-                            </span>
-                        </label>
-                        <input type="number" id="newClientVideos" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
+                    <div id="clientsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Mobile: κουμπί νέου project -->
+        <button onclick="openNewClientModal()" class="sm:hidden fixed bottom-5 right-5 z-20 w-14 h-14 rounded-full bg-brandRed shadow-xl shadow-brandRed/30 flex items-center justify-center active:scale-95 transition" title="Νέο Project">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+    </main>
+
+    <!-- NEW CLIENT MODAL -->
+    <div id="newClientModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+        <div class="bg-cardDark border border-white/10 w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/5 sticky top-0 bg-cardDark z-10">
+                <h2 class="text-lg font-black">Νέο Project</h2>
+                <button type="button" onclick="closeNewClientModal()" class="icon-btn" title="Κλείσιμο">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="addClientForm" class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="field-label">Όνομα πελάτη</label>
+                        <input type="text" id="newClientName" placeholder="π.χ. Καφέ Αθήνα" required class="field w-full">
                     </div>
                     <div>
-                        <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                            <span>✂️ Edits</span>
-                            <span class="flex items-center text-blue-400 font-bold text-[11px]">
-                                <input type="number" id="newClientEPrice" value="25" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-blue-400 p-0">€
-                            </span>
-                        </label>
-                        <input type="number" id="newClientEdits" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
+                        <label class="field-label">Τύπος</label>
+                        <select id="newClientType" class="field w-full">
+                            <option value="video">Video</option>
+                            <option value="landing">Landing Page</option>
+                        </select>
                     </div>
-                    <div>
-                        <label class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                            <span>🌐 Landing</span>
-                            <span class="flex items-center text-green-400 font-bold text-[11px]">
-                                <input type="number" id="newClientLPPrice" value="350" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-green-400 p-0">€
-                            </span>
-                        </label>
-                        <input type="number" id="newClientLPs" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
-                    </div>
-                    <div>
-                        <label class="flex justify-between items-center text-xs text-gray-400 mb-1 gap-1">
-                            <span class="flex items-center min-w-0">⭐ <input type="text" id="newClientXLabel" value="Άλλο" maxlength="20" title="Όνομα χρέωσης (π.χ. Φωτογράφιση)" class="bg-transparent outline-none border-b border-gray-700 focus:border-purple-400 p-0 ml-1 w-full min-w-0 text-gray-300"></span>
-                            <span class="flex items-center text-purple-400 font-bold text-[11px] shrink-0">
-                                <input type="number" id="newClientXPrice" value="0" oninput="calcNewClientCost()" class="no-spinners bg-transparent text-right w-10 outline-none border-b border-gray-700 focus:border-purple-400 p-0">€
-                            </span>
-                        </label>
-                        <input type="number" id="newClientXQty" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none text-center">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs text-brandRed font-bold mb-1">Σύνολο 1ου Μήνα (€)</label>
-                        <div class="flex gap-2">
-                            <input type="number" id="newClientCost" step="any" inputmode="decimal" required class="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-4 py-3 md:py-2 text-white focus:border-brandRed outline-none font-bold">
-                            <button type="submit" class="bg-brandRed hover:bg-red-600 text-white font-bold px-5 rounded-lg transition h-auto md:h-[42px]">+</button>
+                </div>
+
+                <div>
+                    <label class="field-label">Υπηρεσίες 1ου μήνα</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="svc">
+                            <div class="svc-head"><span><i class="bg-brandRed"></i>Videos</span><span class="svc-price"><input type="number" id="newClientVPrice" value="50" step="any" oninput="calcNewClientCost()" class="no-spinners">€</span></div>
+                            <div class="stepper"><button type="button" onclick="stepQty('newClientVideos',-1)">−</button><input type="number" id="newClientVideos" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="no-spinners"><button type="button" onclick="stepQty('newClientVideos',1)">+</button></div>
+                        </div>
+                        <div class="svc">
+                            <div class="svc-head"><span><i class="bg-blue-400"></i>Edits</span><span class="svc-price"><input type="number" id="newClientEPrice" value="25" step="any" oninput="calcNewClientCost()" class="no-spinners">€</span></div>
+                            <div class="stepper"><button type="button" onclick="stepQty('newClientEdits',-1)">−</button><input type="number" id="newClientEdits" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="no-spinners"><button type="button" onclick="stepQty('newClientEdits',1)">+</button></div>
+                        </div>
+                        <div class="svc">
+                            <div class="svc-head"><span><i class="bg-green-400"></i>Landing</span><span class="svc-price"><input type="number" id="newClientLPPrice" value="350" step="any" oninput="calcNewClientCost()" class="no-spinners">€</span></div>
+                            <div class="stepper"><button type="button" onclick="stepQty('newClientLPs',-1)">−</button><input type="number" id="newClientLPs" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="no-spinners"><button type="button" onclick="stepQty('newClientLPs',1)">+</button></div>
+                        </div>
+                        <div class="svc">
+                            <div class="svc-head"><span class="min-w-0"><i class="bg-purple-400"></i><input type="text" id="newClientXLabel" value="Άλλο" maxlength="20" title="Όνομα χρέωσης (π.χ. Φωτογράφιση)" class="svc-label"></span><span class="svc-price"><input type="number" id="newClientXPrice" value="0" step="any" oninput="calcNewClientCost()" class="no-spinners">€</span></div>
+                            <div class="stepper"><button type="button" onclick="stepQty('newClientXQty',-1)">−</button><input type="number" id="newClientXQty" min="0" value="0" inputmode="numeric" oninput="calcNewClientCost()" class="no-spinners"><button type="button" onclick="stepQty('newClientXQty',1)">+</button></div>
                         </div>
                     </div>
-                </form>
-            </div>
+                    <p class="text-[11px] text-gray-500 mt-2">Η τιμή ανά τεμάχιο αλλάζει πατώντας πάνω της. Η 4η χρέωση παίρνει όποιο όνομα θέλεις.</p>
+                </div>
 
-            <!-- Filters -->
-            <div class="flex flex-col sm:flex-row gap-2 mb-4">
-                <input type="search" id="clientSearch" oninput="renderClients()" placeholder="🔍 Αναζήτηση πελάτη..." class="flex-1 bg-cardDark border border-gray-800 rounded-lg px-3 py-2 text-white focus:border-brandRed outline-none">
-                <select id="clientFilter" onchange="renderClients()" class="bg-cardDark border border-gray-800 rounded-lg px-3 py-2 text-white focus:border-brandRed outline-none">
-                    <option value="all">Όλοι οι πελάτες</option>
-                    <option value="active">Μόνο ενεργοί</option>
-                    <option value="owed">Με ανοιχτό υπόλοιπο</option>
-                    <option value="video">🎥 Video</option>
-                    <option value="landing">🌐 Landing</option>
-                </select>
-            </div>
-
-            <!-- Clients Grid -->
-            <div id="clientsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"></div>
+                <div class="flex items-end gap-3 pt-2 border-t border-white/5">
+                    <div class="flex-1">
+                        <label class="field-label">Σύνολο 1ου μήνα</label>
+                        <div class="relative">
+                            <input type="number" id="newClientCost" step="any" inputmode="decimal" required class="field w-full text-xl font-black pr-8">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-bold">€</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="h-[46px] bg-brandRed hover:bg-red-600 text-white font-bold px-6 rounded-lg transition shadow-lg shadow-brandRed/20">Δημιουργία</button>
+                </div>
+            </form>
         </div>
-    </main>
+    </div>
 
     <!-- CLIENT MODAL -->
     <div id="clientModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-4">
@@ -522,7 +582,7 @@
                 saving: ['text-blue-400 bg-blue-500/10', '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span> Αποθήκευση...'],
                 error: ['text-red-500 bg-red-500/15 cursor-pointer', '<span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> Δεν αποθηκεύτηκε · Ξανά']
             };
-            b.className = 'text-[9px] md:text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 px-2 py-0.5 rounded ' + map[state][0];
+            b.className = 'text-[10px] font-bold tracking-wide uppercase flex items-center gap-1 px-2 py-0.5 rounded ' + map[state][0];
             b.innerHTML = map[state][1];
         }
         function retrySave() { if (syncState === 'error') saveToServer(); }
@@ -594,6 +654,17 @@
         }
 
         // ================= NEW CLIENT =================
+        function openNewClientModal() {
+            calcNewClientCost();
+            document.getElementById('newClientModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newClientName').focus(), 50);
+        }
+        function closeNewClientModal() { document.getElementById('newClientModal').classList.add('hidden'); }
+        function stepQty(id, delta) {
+            const el = document.getElementById(id);
+            el.value = Math.max(0, (parseInt(el.value) || 0) + delta);
+            calcNewClientCost();
+        }
         function calcNewClientCost() {
             const v = num(document.getElementById('newClientVideos').value);
             const vp = num(document.getElementById('newClientVPrice').value);
@@ -634,6 +705,7 @@
                 payments: [], notes: []
             });
             saveToServer();
+            closeNewClientModal();
             toast(`Προστέθηκε: ${name}`);
             document.getElementById('newClientName').value = '';
             document.getElementById('newClientVideos').value = '0';
@@ -682,7 +754,7 @@
             document.getElementById('statExpensesAll').innerText = money(expAll);
             const netEl = document.getElementById('statNet');
             netEl.innerText = money(net);
-            netEl.className = 'text-lg md:text-xl font-black ' + (net >= 0 ? 'text-white' : 'text-red-500');
+            netEl.className = 'kpi-value' + (net < 0 ? ' !text-red-500' : '');
             document.getElementById('statOwed').innerText = money(owedAll);
             document.getElementById('statOwedCount').innerText = owedCount;
 
@@ -711,51 +783,65 @@
                 })
                 .sort((a, b) => weight(a.c.status) - weight(b.c.status) || b.owed - a.owed || a.c.name.localeCompare(b.c.name, 'el'));
 
+            document.getElementById('clientCount').innerText = list.length === db.clients.length ? db.clients.length : `${list.length} / ${db.clients.length}`;
             if (list.length === 0) {
-                grid.innerHTML = `<p class="text-gray-500 text-sm col-span-full text-center py-8">${db.clients.length ? 'Κανένας πελάτης δεν ταιριάζει στο φίλτρο.' : 'Δεν υπάρχουν projects ακόμα — πρόσθεσε το πρώτο από πάνω.'}</p>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-12 border border-dashed border-white/10 rounded-xl">
+                    <p class="text-gray-400 text-sm">${db.clients.length ? 'Κανένας πελάτης δεν ταιριάζει στο φίλτρο.' : 'Δεν υπάρχουν projects ακόμα.'}</p>
+                    ${db.clients.length ? '' : '<button onclick="openNewClientModal()" class="mt-3 bg-brandRed hover:bg-red-600 text-white text-sm font-bold px-4 py-2 rounded-lg">+ Νέο Project</button>'}
+                </div>`;
                 return;
             }
 
             grid.innerHTML = list.map(({ c, total, paid, owed }) => {
                 const isInactive = c.status === 'inactive';
                 const isPaused = c.status === 'paused';
-                const opacityClass = isInactive ? 'opacity-60 grayscale-[30%]' : (isPaused ? 'opacity-80' : '');
-                const borderClass = owed > 0 && !isInactive && !isPaused ? 'border-brandRed/30' : (isPaused ? 'border-yellow-500/30' : 'border-gray-800');
-                let statusBadge = '';
-                if (isInactive) statusBadge = '<span class="text-[10px] bg-red-500/20 text-red-500 px-2 py-1 rounded font-bold">ΑΝΕΝΕΡΓΟΣ</span>';
-                else if (isPaused) statusBadge = '<span class="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded font-bold">ΠΑΥΣΗ</span>';
+                const isActive = !isInactive && !isPaused;
+                const dim = isInactive ? 'opacity-50' : (isPaused ? 'opacity-75' : '');
+                const border = owed > 0 && isActive ? 'border-brandRed/25' : 'border-white/[0.07]';
+                const initials = c.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+                const avatar = c.type === 'video' ? 'bg-brandRed/15 text-brandRed' : 'bg-blue-500/15 text-blue-400';
+                const statusDot = isInactive ? 'bg-gray-500' : (isPaused ? 'bg-yellow-500' : 'bg-green-500');
+                const statusText = isInactive ? 'Ανενεργός' : (isPaused ? 'Παύση' : 'Ενεργός');
 
                 const pipe = c.pipeline || (c.type === 'landing' ? 'Κατασκευή' : 'Σενάρια');
                 const pi = pipelineColors[pipe] || pipelineColors['Σενάρια'];
-                const pipelineBadge = (!isInactive && !isPaused) ? `<span class="text-[10px] ${pi.bg} ${pi.text} border ${pi.border} px-2 py-1 rounded truncate ml-2">${pipe}</span>` : '';
-                const tv = c.months.reduce((s, m) => s + parseInt(m.videos || 0), 0);
-                const te = c.months.reduce((s, m) => s + parseInt(m.edits || 0), 0);
-                const tl = c.months.reduce((s, m) => s + parseInt(m.lps || 0), 0);
-                const tx = c.months.reduce((s, m) => s + parseInt(m.xQty || 0), 0);
+                const chip = 'text-[10px] font-semibold px-1.5 py-0.5 rounded';
+                const stateChip = isActive
+                    ? `<span class="${chip} ${pi.bg} ${pi.text}">${pipe}</span>`
+                    : `<span class="${chip} ${isPaused ? 'bg-yellow-500/10 text-yellow-500' : 'bg-white/5 text-gray-400'}">${statusText}</span>`;
+
+                const sum = (f) => c.months.reduce((s, m) => s + parseInt(m[f] || 0), 0);
+                const lastX = [...c.months].reverse().find(m => num(m.xQty) > 0);
+                const services = [[sum('videos'), 'videos'], [sum('edits'), 'edits'], [sum('lps'), 'landing'], [sum('xQty'), lastX ? esc(lastX.xLabel) : 'άλλα']]
+                    .filter(([n]) => n > 0).map(([n, l]) => `<b class="text-gray-300 font-semibold">${n}</b> ${l}`).join(' · ') || 'Χωρίς υπηρεσίες';
                 const pct = total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 100;
                 const nextNote = c.notes.filter(n => n.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+                const balance = owed > 0 ? money(owed) : (owed < 0 ? `+${money(-owed)}` : 'Εξοφλήθηκε');
+                const balanceColor = owed > 0 ? 'text-brandRed' : 'text-green-500';
 
                 return `
-                    <div class="bg-cardDark border ${borderClass} ${opacityClass} rounded-xl p-4 md:p-5 hover:border-gray-600 cursor-pointer transition flex flex-col" onclick="openModal(${c.id})">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-lg md:text-xl font-bold truncate pr-2 flex-1">${esc(c.name)}</h3>
-                            ${statusBadge}
-                        </div>
-                        <div class="flex items-center mb-3 mt-[-4px]">
-                            <span class="text-[10px] text-gray-500 uppercase">${c.type === 'video' ? '🎥 VIDEO' : '🌐 LANDING'}</span>
-                            ${pipelineBadge}
-                        </div>
-                        <div class="flex justify-between text-xs md:text-sm text-gray-400 mb-3 border-b border-gray-800 pb-3 gap-2">
-                            <span>Αξία: <strong class="text-white">${money(total)}</strong></span>
-                            <span class="whitespace-nowrap"><strong class="text-white">🎥 ${tv} | ✂️ ${te} | 🌐 ${tl}${tx ? ` | ⭐ ${tx}` : ''}</strong></span>
-                        </div>
-                        ${nextNote ? `<p class="text-[11px] text-blue-400 mb-3 truncate">📌 ${formatDate(nextNote.date)} · ${esc(nextNote.text)}</p>` : ''}
-                        <div class="mt-auto pt-1">
-                            <div class="flex justify-between items-end mb-1">
-                                <p class="font-bold text-sm md:text-base ${owed > 0 ? 'text-brandRed' : 'text-green-500'}">${owed > 0 ? `Υπόλοιπο: ${money(owed)}` : (owed < 0 ? `Προπληρωμή: ${money(-owed)}` : 'Εξοφλήθηκε')}</p>
-                                <span class="text-[10px] text-gray-500">${pct}%</span>
+                    <div class="bg-cardDark border ${border} ${dim} rounded-xl p-4 hover:border-white/20 hover:-translate-y-0.5 cursor-pointer transition flex flex-col" onclick="openModal(${c.id})">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg ${avatar} flex items-center justify-center font-black text-sm shrink-0">${esc(initials)}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold truncate">${esc(c.name)}</h3>
+                                    <span class="w-2 h-2 rounded-full ${statusDot} shrink-0" title="${statusText}"></span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span class="${chip} bg-white/5 text-gray-400">${c.type === 'video' ? 'Video' : 'Landing'}</span>
+                                    ${stateChip}
+                                </div>
                             </div>
-                            <div class="h-1 bg-gray-800 rounded overflow-hidden"><div class="h-full ${owed > 0 ? 'bg-brandRed' : 'bg-green-500'}" style="width:${pct}%"></div></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3 truncate">${services}</p>
+                        ${nextNote ? `<p class="mt-2 text-[11px] text-blue-300 bg-blue-500/10 rounded-md px-2 py-1 truncate"><b>${formatDate(nextNote.date).slice(0, 5)}</b> · ${esc(nextNote.text)}</p>` : ''}
+                        <div class="mt-auto pt-4">
+                            <div class="flex items-baseline justify-between mb-1.5 gap-2">
+                                <span class="text-[11px] text-gray-500 whitespace-nowrap">${money(paid)} / ${money(total)}</span>
+                                <span class="text-sm font-bold ${balanceColor} whitespace-nowrap">${balance}</span>
+                            </div>
+                            <div class="h-1.5 bg-white/5 rounded-full overflow-hidden"><div class="h-full rounded-full ${owed > 0 ? 'bg-brandRed' : 'bg-green-500'}" style="width:${pct}%"></div></div>
                         </div>
                     </div>`;
             }).join('');
@@ -1036,7 +1122,16 @@
             if (!document.getElementById('calendarModal').classList.contains('hidden')) closeCalendarModal();
             else if (!document.getElementById('expensesModal').classList.contains('hidden')) closeExpensesModal();
             else if (!document.getElementById('clientModal').classList.contains('hidden')) closeModal();
+            else if (!document.getElementById('newClientModal').classList.contains('hidden')) closeNewClientModal();
         });
+
+        // Κλικ έξω από το παράθυρο το κλείνει
+        [['newClientModal', closeNewClientModal], ['clientModal', closeModal], ['expensesModal', closeExpensesModal], ['calendarModal', closeCalendarModal]]
+            .forEach(([id, close]) => {
+                const el = document.getElementById(id);
+                el.addEventListener('mousedown', (e) => { el._downOnBackdrop = e.target === el; });
+                el.addEventListener('click', (e) => { if (e.target === el && el._downOnBackdrop) close(); });
+            });
 
         // Αυτόματη είσοδος αν έχει αποθηκευτεί PIN
         if (localStorageGet(PIN_KEY)) unlockApp(true);
