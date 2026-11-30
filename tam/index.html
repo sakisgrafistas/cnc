@@ -7,9 +7,9 @@
     <title>Click & Clip | Agency OS v3.0</title>
 
     <!-- App: εικονίδια & εγκατάσταση στην αρχική οθόνη -->
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/tam/favicon.png">
+    <link rel="apple-touch-icon" href="/tam/icon-192.png">
+    <link rel="manifest" href="/tam/manifest.webmanifest">
     <meta name="theme-color" content="#0A0A0A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Στυλ: χτισμένο τοπικά (δεν εξαρτάται από εξωτερικό CDN) -->
-    <link rel="stylesheet" href="app.css?v=3.0">
+    <link rel="stylesheet" href="/tam/app.css?v=3.0.1">
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0A0A0A; }
@@ -100,7 +100,7 @@
 
     <!-- PIN -->
     <div id="pinScreen" class="fixed inset-0 bg-brandDark z-[100] flex flex-col items-center justify-center p-4">
-        <img src="icon-192.png" alt="" class="w-16 h-16 rounded-2xl mb-4">
+        <img src="/tam/icon-192.png" alt="" class="w-16 h-16 rounded-2xl mb-4">
         <h1 class="text-4xl font-black text-white mb-2 tracking-wider">CLICK<span class="text-brandRed">&amp;</span>CLIP</h1>
         <p class="text-gray-500 mb-8 uppercase tracking-widest text-xs md:text-sm text-center font-bold">Agency OS <span class="text-white">v3.0</span> • Secure Access</p>
         <input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" placeholder="PIN" class="bg-cardDark border border-gray-700 rounded-lg px-6 py-4 text-white text-center text-2xl tracking-widest focus:border-brandRed outline-none mb-3 w-full max-w-xs shadow-2xl" onkeyup="if(event.key === 'Enter') unlockApp()">
@@ -116,7 +116,7 @@
     <main class="flex-1 flex flex-col h-full overflow-hidden relative" id="mainContent" hidden>
         <header class="px-4 md:px-8 py-3 border-b border-white/5 bg-[#070707] z-10 shrink-0 flex items-center justify-between gap-3" style="padding-top: max(.75rem, env(safe-area-inset-top));">
             <div class="flex items-center gap-3 min-w-0">
-                <img src="icon-192.png" alt="" class="w-9 h-9 rounded-lg hidden sm:block">
+                <img src="/tam/icon-192.png" alt="" class="w-9 h-9 rounded-lg hidden sm:block">
                 <div class="min-w-0">
                     <h2 class="text-lg md:text-xl font-black tracking-wider leading-none">CLICK<span class="text-brandRed">&amp;</span>CLIP</h2>
                     <div class="flex items-center gap-2 mt-1.5">
@@ -614,6 +614,6 @@
 
     <div id="toast" class="hide fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-[#1a1a1a] border border-gray-700 text-white text-sm px-4 py-2 rounded-lg shadow-2xl max-w-[90vw]"></div>
 
-    <script src="app.js?v=3.0"></script>
+    <script src="/tam/app.js?v=3.0.1"></script>
 </body>
 </html>

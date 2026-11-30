@@ -1206,7 +1206,7 @@ MODALS.forEach(([id, close]) => {
 
 // ================= OFFLINE / APP =================
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('/tam/sw.js', { scope: '/tam/' }).catch(() => {}));
 }
 
 // Αυτόματη είσοδος αν έχει αποθηκευτεί PIN

@@ -1,8 +1,8 @@
 // Click & Clip Ταμειακό — service worker
 // Πρώτα δίκτυο (για να έρχεται πάντα η τελευταία έκδοση), αποθήκη μόνο όταν δεν υπάρχει σύνδεση.
 // Τα δεδομένα (/api/) δεν αποθηκεύονται ποτέ εδώ.
-const CACHE = 'cnc-tam-v3.0';
-const SHELL = ['./', 'index.html', 'app.js?v=3.0', 'app.css?v=3.0', 'favicon.png', 'icon-192.png', 'manifest.webmanifest'];
+const CACHE = 'cnc-tam-v3.0.1';
+const SHELL = ['/tam/', '/tam/index.html', '/tam/app.js?v=3.0.1', '/tam/app.css?v=3.0.1', '/tam/favicon.png', '/tam/icon-192.png', '/tam/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,6 +19,6 @@ self.addEventListener('fetch', (e) => {
                 if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
                 return res;
             })
-            .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+            .catch(() => caches.match(e.request).then(r => r || caches.match('/tam/')))
     );
 });
